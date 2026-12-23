@@ -2,71 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Sparkles, ArrowUpRight, ShoppingBag, Check } from 'lucide-react';
 import { api, getAccessToken } from '../api';
 import { addToGuestCart } from '../utils/cartManager';
-
-const defaultProducts = [
-  {
-    id: 1,
-    name: 'Mohera Belle',
-    collection: 'Female Collection',
-    category: 'female',
-    price: 2499.00,
-    punchline: 'Grace captured in every drop.',
-    description: 'Designed for the effortlessly elegant woman, Mohera Belle opens with a soft bouquet of blooming flora wrapped in subtle, creamy sweetness. It strikes a seamless balance between delicate refinement and unforgettable charm, lingering close to the skin like a whispered promise. Perfect for daytime sophistication or intimate evenings, this fragrance embodies quiet confidence and timeless femininity.',
-    image: '/products/belle_poster.jpeg'
-  },
-  {
-    id: 2,
-    name: 'Mohera Elan',
-    collection: 'Female Collection',
-    category: 'female',
-    price: 2499.00,
-    punchline: 'Vivacious. Bold. Unapologetically you.',
-    description: 'Mohera Elan is a high-energy fragrance crafted for the woman who commands every room she walks into. Featuring crisp, vibrant top notes that transition into a warm, intoxicating amber heart, it offers an alluring combination of freshness and depth. It is an inspiring scent that amplifies presence, making it the ultimate signature accessory for moments that require poise and flair.',
-    image: '/products/elan_poster.jpeg'
-  },
-  {
-    id: 3,
-    name: 'Mohera Drive',
-    collection: 'Male Collection',
-    category: 'male',
-    price: 2499.00,
-    punchline: 'Fuel your ambition.',
-    description: 'Built for the modern man with relentless momentum, Mohera Drive blends sharp citrus zests with rugged, smoky undertones. It mirrors the feeling of an open road at dusk—invigorating, mysterious, and full of raw potential. The crisp top notes instantly awaken the senses before settling into a grounded, woody finish that leaves a lasting impression of focus and determination.',
-    image: '/products/drive_poster.jpeg'
-  },
-  {
-    id: 4,
-    name: 'Mohera Titan',
-    collection: 'Male Collection',
-    category: 'male',
-    price: 2499.00,
-    punchline: 'A presence carved in strength.',
-    description: 'Mohera Titan is a commanding fragrance that pairs deep, aromatic woods with rich spices to create an aura of undisputed authority. Rich cedar, dark leather, and subtle warm spices weave together to give it a robust, magnetic depth that demands attention without saying a word. It is tailored for moments when quiet power and timeless masculinity take center stage.',
-    image: '/products/titan_poster.jpeg'
-  },
-  {
-    id: 5,
-    name: 'Mohera Luna',
-    collection: 'Unisex Collection',
-    category: 'upcoming',
-    price: 2799.00,
-    punchline: 'Grace and allure for unforgettable evenings.',
-    description: 'Mohera Luna is a captivating fragrance crafted for the woman who shines effortlessly under any spotlight. Featuring luminous, ethereal top notes that transition into a soft, romantic floral and warm amber heart, it offers an enchanting combination of grace and allure. It is a mesmerizing scent that lingers with quiet confidence, making it the ultimate signature accessory for unforgettable evenings and moments of pure elegance.',
-    image: '/products/luna_poster.jpeg',
-    status: 'Coming Soon'
-  }
-];
-
-const devinoireProducts = [
-  { id: 6, name: 'Devinoire Aphira', shortName: 'aphira', price: 2999.00 },
-  { id: 7, name: 'Devinoire Ares', shortName: 'ares', price: 2999.00 },
-  { id: 8, name: 'Devinoire Athena', shortName: 'athena', price: 2999.00 },
-  { id: 9, name: 'Devinoire Hades', shortName: 'hades', price: 2999.00 },
-  { id: 10, name: 'Devinoire Hera', shortName: 'hera', price: 2999.00 },
-  { id: 11, name: 'Devinoire Nereus', shortName: 'nereus', price: 2999.00 },
-  { id: 12, name: 'Devinoire Orion', shortName: 'orion', price: 2999.00 },
-  { id: 13, name: 'Devinoire Sephora', shortName: 'sephora', price: 2999.00 },
-];
+import { defaultProducts, devinoireProducts } from '../products';
 
 export default function Collections({ user, onRequireAuth, onCartUpdated, onOpenCart }) {
   const [activeCategory, setActiveCategory] = useState('all');
@@ -98,16 +34,23 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
     return findBackendProduct(product)?.id || product.id || 1;
   };
 
-  const getProductPrice = (product) => {
-    const databasePrice = Number(findBackendProduct(product)?.price);
-    return Number.isFinite(databasePrice) ? databasePrice : product.price;
+  const getProductPrices = (product) => {
+    const backendProduct = findBackendProduct(product);
+    const databasePrice = Number(backendProduct?.price);
+    const databaseSellingPrice = Number(backendProduct?.selling_price);
+    return {
+      price: Number.isFinite(databasePrice) ? databasePrice : product.price,
+      sellingPrice: Number.isFinite(databaseSellingPrice)
+        ? databaseSellingPrice
+        : product.sellingPrice ?? product.price,
+    };
   };
 
   const handleAddToCart = async (product) => {
     setAddingId(product.id || product.name);
     try {
       const dbId = getProductId(product);
-      const price = getProductPrice(product);
+      const { sellingPrice } = getProductPrices(product);
 
       let updatedCart;
       if (!getAccessToken()) {
@@ -116,7 +59,7 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
           id: dbId,
           product_id: dbId,
           name: product.name,
-          price,
+          price: sellingPrice,
           image: product.image || '/products/belle_poster.jpeg',
         }, 1);
       } else {
@@ -138,9 +81,10 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
     }
   };
 
+  const visibleProducts = defaultProducts.filter((product) => product.slug !== 'mohera-luna');
   const filteredProducts = activeCategory === 'all'
-    ? defaultProducts
-    : defaultProducts.filter(p => p.category === activeCategory);
+    ? visibleProducts
+    : visibleProducts.filter((product) => product.category === activeCategory);
 
   return (
     <>
@@ -179,11 +123,19 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
             Male Collection
           </button>
           <button
-            onClick={() => setActiveCategory('upcoming')}
-            className={`filter-tab-btn ${activeCategory === 'upcoming' ? 'active' : ''}`}
+            onClick={() => setActiveCategory('combo')}
+            className={`filter-tab-btn ${activeCategory === 'combo' ? 'active' : ''}`}
           >
-            Upcoming
+            Combos
           </button>
+          {visibleProducts.some((product) => product.category === 'upcoming') && (
+            <button
+              onClick={() => setActiveCategory('upcoming')}
+              className={`filter-tab-btn ${activeCategory === 'upcoming' ? 'active' : ''}`}
+            >
+              Upcoming
+            </button>
+          )}
         </div>
 
         {/* Products Grid */}
@@ -192,12 +144,17 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
             const isAdding = addingId === (product.id || product.name);
             const isJustAdded = justAddedId === (product.id || product.name);
             const isAvailable = product.category !== 'upcoming';
-            const price = getProductPrice(product);
+            const { price, sellingPrice } = getProductPrices(product);
 
             return (
               <div key={product.id} className="product-card luxury-glass">
                 {/* Bottle Image */}
-                <div className="product-img-wrapper">
+                <button
+                  type="button"
+                  className="product-img-wrapper product-image-link"
+                  onClick={() => { window.location.hash = `#/product/${product.slug}`; }}
+                  aria-label={`View ${product.name} details`}
+                >
                   <img
                     src={product.image}
                     alt={product.name}
@@ -210,17 +167,30 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
 
                   {price && (
                     <div className="product-price-badge font-royal">
-                      ₹{price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      {price > sellingPrice && (
+                        <del className="product-original-price">
+                          ₹{price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        </del>
+                      )}
+                      <span className="product-selling-price">
+                        ₹{sellingPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </span>
                     </div>
                   )}
-                </div>
+                </button>
 
                 {/* Product Content */}
                 <div className="product-info">
                   <div className="product-title-row">
+                    <button
+                      type="button"
+                      className="product-name-link"
+                      onClick={() => { window.location.hash = `#/product/${product.slug}`; }}
+                    >
                     <h3 className="product-name font-royal gold-gradient-text">
                       {product.name}
                     </h3>
+                    </button>
                   </div>
 
                   <p className="product-punchline font-poetic">
@@ -237,6 +207,14 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
 
                     {isAvailable && (
                       <div className="product-actions-group">
+                        <button
+                          type="button"
+                          onClick={() => { window.location.hash = `#/product/${product.slug}`; }}
+                          className="product-details-link font-royal"
+                        >
+                          View Details
+                          <ArrowUpRight size={13} />
+                        </button>
                         <button
                           type="button"
                           onClick={() => handleAddToCart(product)}
@@ -302,11 +280,16 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
           {devinoireProducts.map((p) => {
             const isAdding = addingId === `devinoire-${p.name}`;
             const isJustAdded = justAddedId === `devinoire-${p.name}`;
-            const price = getProductPrice(p);
+            const { price, sellingPrice } = getProductPrices(p);
 
             return (
               <article key={p.name} className="devinoire-product-card">
-                <div className="devinoire-img-wrap">
+                <button
+                  type="button"
+                  className="devinoire-img-wrap devinoire-image-link"
+                  onClick={() => { window.location.hash = `#/product/${p.slug}`; }}
+                  aria-label={`View ${p.name} details`}
+                >
                   <img
                     src={`/products/devinoire/${p.shortName.toLowerCase()}.jpeg`}
                     alt={`Devinoire ${p.name} perfume`}
@@ -314,18 +297,31 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
                     loading="lazy"
                   />
                   <div className="devinoire-price-tag font-royal">
-                    ₹{price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    {price > sellingPrice && (
+                      <del className="product-original-price">
+                        ₹{price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </del>
+                    )}
+                    <span className="product-selling-price">
+                      ₹{sellingPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    </span>
                   </div>
-                </div>
+                </button>
 
                 <div className="devinoire-card-body">
-                  <h3 className="devinoire-product-name font-royal">{p.name.replace('Devinoire ', '')}</h3>
+                  <button
+                    type="button"
+                    className="devinoire-name-link"
+                    onClick={() => { window.location.hash = `#/product/${p.slug}`; }}
+                  >
+                    <h3 className="devinoire-product-name font-royal">{p.name.replace('Devinoire ', '')}</h3>
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleAddToCart({
                       id: p.id,
                       name: p.name,
-                      price,
+                      price: sellingPrice,
                       image: `/products/devinoire/${p.shortName || p.name.toLowerCase().replace('devinoire ', '')}.jpeg`
                     })}
                     disabled={isAdding}

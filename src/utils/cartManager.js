@@ -3,18 +3,31 @@
  * Keeps cart data in browser session storage when user is not logged in.
  */
 
+import { defaultProducts, devinoireProducts } from '../products';
+
 const SESSION_CART_KEY = 'mohera_session_cart';
+const catalogProducts = [...defaultProducts, ...devinoireProducts];
+
+function getCatalogPrice(item) {
+  const name = item.product_name?.trim().toLowerCase();
+  const product = catalogProducts.find((entry) => entry.name.trim().toLowerCase() === name)
+    || catalogProducts.find((entry) => String(entry.id) === String(item.product_id));
+  const price = product?.sellingPrice ?? product?.price ?? item.price;
+  const parsedPrice = Number(price);
+  return Number.isFinite(parsedPrice) ? parsedPrice : 0;
+}
 
 export function getGuestCart() {
   try {
     const raw = sessionStorage.getItem(SESSION_CART_KEY);
     if (!raw) return { items: [], total: 0, count: 0 };
     const parsed = JSON.parse(raw);
-    return {
-      items: Array.isArray(parsed.items) ? parsed.items : [],
-      total: Number(parsed.total) || 0,
-      count: Number(parsed.count) || 0,
-    };
+    const items = Array.isArray(parsed.items)
+      ? parsed.items.map((item) => ({ ...item, price: getCatalogPrice(item) }))
+      : [];
+    const cart = calculateCartTotals(items);
+    sessionStorage.setItem(SESSION_CART_KEY, JSON.stringify(cart));
+    return cart;
   } catch {
     return { items: [], total: 0, count: 0 };
   }

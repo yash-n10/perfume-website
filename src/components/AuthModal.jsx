@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   X, Mail, Lock, User, Phone, ArrowRight, Sparkles,
   Check, Eye, EyeOff, KeyRound, CheckCircle2
@@ -6,7 +6,7 @@ import {
 import { api, setAccessToken } from '../api';
 
 export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [mode, setMode] = useState('login'); // 'login' | 'register' | 'reset'
 
   // Login fields
   const [loginEmail, setLoginEmail] = useState('');
@@ -19,6 +19,10 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const [regPassword, setRegPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [resetCode, setResetCode] = useState('');
+  const [resetPassword, setResetPassword] = useState('');
+  const [resetConfirmPassword, setResetConfirmPassword] = useState('');
+  const [resetOtpSent, setResetOtpSent] = useState(false);
 
   // OTP state
   const [otpSent, setOtpSent] = useState(false);
@@ -30,6 +34,25 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const [showPassword, setShowPassword] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const resetForm = useCallback(() => {
+    setStatusMessage(null);
+    setOtpSent(false);
+    setOtpInput('');
+    setIsEmailVerified(false);
+    setConfirmPassword('');
+    setResendTimer(0);
+    setResetCode('');
+    setResetPassword('');
+    setResetConfirmPassword('');
+    setResetOtpSent(false);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    if (mode === 'reset') setMode('login');
+    resetForm();
+    onClose();
+  }, [mode, onClose, resetForm]);
 
   // Countdown for resending OTP
   useEffect(() => {
@@ -43,29 +66,19 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   // Close modal on Escape
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') closeAuthModal();
     };
     if (isOpen) {
       window.addEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
-      resetForm();
     }
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
     };
-  }, [isOpen, onClose]);
-
-  const resetForm = () => {
-    setStatusMessage(null);
-    setOtpSent(false);
-    setOtpInput('');
-    setIsEmailVerified(false);
-    setConfirmPassword('');
-    setResendTimer(0);
-  };
+  }, [isOpen, closeAuthModal]);
 
   if (!isOpen) return null;
 
@@ -110,9 +123,61 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     }
   };
 
+  const handleSendPasswordResetOtp = async () => {
+    if (!loginEmail || !loginEmail.includes('@')) {
+      setStatusMessage({ type: 'error', text: 'Enter the email address for your account first.' });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const response = await api.sendPasswordResetOtp(loginEmail);
+      setResetOtpSent(true);
+      setResetCode('');
+      setStatusMessage({ type: 'success', text: response.message });
+    } catch (error) {
+      setStatusMessage({ type: 'error', text: error.message });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   // Submit Handler
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (mode === 'reset') {
+      if (!resetOtpSent || !/^\d{4}$/.test(resetCode.trim())) {
+        setStatusMessage({ type: 'error', text: 'Request a reset code and enter the four-digit code from your email.' });
+        return;
+      }
+      if (resetPassword.length < 8) {
+        setStatusMessage({ type: 'error', text: 'Your new password must be at least 8 characters.' });
+        return;
+      }
+      if (resetPassword !== resetConfirmPassword) {
+        setStatusMessage({ type: 'error', text: 'Passwords do not match.' });
+        return;
+      }
+
+      setIsSubmitting(true);
+      try {
+        const response = await api.resetPassword({
+          email: loginEmail,
+          code: resetCode.trim(),
+          new_password: resetPassword,
+          confirm_password: resetConfirmPassword,
+        });
+        setLoginPassword('');
+        setMode('login');
+        setStatusMessage({ type: 'success', text: response.message });
+      } catch (error) {
+        setStatusMessage({ type: 'error', text: error.message });
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
 
     if (mode === 'login') {
       if (!loginEmail || !loginPassword) {
@@ -158,7 +223,10 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
         text: mode === 'login' ? 'Welcome back to MOHERA!' : 'Account created successfully! Welcome to MOHERA.',
       });
       onLoginSuccess?.(response.user);
-      setTimeout(onClose, 800);
+      setTimeout(() => {
+        resetForm();
+        onClose();
+      }, 800);
     } catch (error) {
       setStatusMessage({ type: 'error', text: error.message });
     } finally {
@@ -169,7 +237,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   return (
     <div
       className="auth-modal-overlay"
-      onClick={onClose}
+      onClick={closeAuthModal}
       role="dialog"
       aria-modal="true"
       aria-label="MOHERA Authentication"
@@ -177,7 +245,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
       <div className="auth-modal-card" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
-          onClick={onClose}
+          onClick={closeAuthModal}
           className="auth-close-btn"
           aria-label="Close dialog"
         >
@@ -191,18 +259,23 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
             <span>MOHERA Membership</span>
           </div>
           <h2 className="auth-title font-royal">
-            {mode === 'login' ? 'Sign In to ' : 'Register with '}
-            <span className="gold-gradient-text">MOHERA</span>
+            {mode === 'reset' ? (
+              <>Reset your <span className="gold-gradient-text">password</span></>
+            ) : (
+              <>{mode === 'login' ? 'Sign In to ' : 'Register with '}<span className="gold-gradient-text">MOHERA</span></>
+            )}
           </h2>
           <p className="auth-subtitle font-poetic">
-            {mode === 'login'
+            {mode === 'reset'
+              ? 'Verify your email address and choose a new password.'
+              : mode === 'login'
               ? 'Access your saved fragrances, bespoke concierge, and orders.'
               : 'Create your personal account to discover your signature scent.'}
           </p>
         </div>
 
         {/* Tab Switcher */}
-        <div className="auth-tabs">
+        {mode !== 'reset' && <div className="auth-tabs">
           <button
             type="button"
             className={`auth-tab-btn font-royal ${mode === 'login' ? 'active' : ''}`}
@@ -223,7 +296,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
           >
             Sign Up
           </button>
-        </div>
+        </div>}
 
         {/* Status Alert */}
         {statusMessage && (
@@ -259,7 +332,11 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                   <label className="auth-label font-royal">Password</label>
                   <button
                     type="button"
-                    onClick={() => alert('Password reset link sent to your registered email.')}
+                    onClick={() => {
+                      setMode('reset');
+                      setResetOtpSent(false);
+                      setStatusMessage(null);
+                    }}
                     className="auth-forgot-link"
                   >
                     Forgot?
@@ -287,7 +364,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                 </div>
               </div>
             </>
-          ) : (
+          ) : mode === 'register' ? (
             /* ================= REGISTRATION FORM ================= */
             <>
               {/* 1. Name */}
@@ -447,12 +524,116 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                 </div>
               </div>
             </>
+          ) : (
+            <>
+              <div className="auth-input-group">
+                <label className="auth-label font-royal">Email Address</label>
+                <div className="auth-input-wrapper">
+                  <Mail size={16} className="auth-input-icon" />
+                  <input
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="name@example.com"
+                    value={loginEmail}
+                    onChange={(e) => {
+                      setLoginEmail(e.target.value);
+                      setResetOtpSent(false);
+                      setResetCode('');
+                    }}
+                    className="auth-input has-action-btn"
+                  />
+                  <button
+                    type="button"
+                    disabled={!loginEmail || isSubmitting}
+                    onClick={handleSendPasswordResetOtp}
+                    className="auth-inline-action-btn font-royal"
+                  >
+                    {isSubmitting ? 'Sending...' : resetOtpSent ? 'Resend Code' : 'Send Code'}
+                  </button>
+                </div>
+              </div>
+
+              {resetOtpSent && (
+                <>
+                  <div className="auth-input-group">
+                    <label className="auth-label font-royal">Email Code</label>
+                    <div className="auth-input-wrapper">
+                      <KeyRound size={16} className="auth-input-icon" />
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        maxLength={4}
+                        autoComplete="one-time-code"
+                        required
+                        placeholder="Enter 4-digit code"
+                        value={resetCode}
+                        onChange={(e) => setResetCode(e.target.value)}
+                        className="auth-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="auth-input-group">
+                    <label className="auth-label font-royal">New Password</label>
+                    <div className="auth-input-wrapper">
+                      <Lock size={16} className="auth-input-icon" />
+                      <input
+                        type="password"
+                        autoComplete="new-password"
+                        required
+                        minLength={8}
+                        value={resetPassword}
+                        onChange={(e) => setResetPassword(e.target.value)}
+                        className="auth-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="auth-input-group">
+                    <label className="auth-label font-royal">Confirm New Password</label>
+                    <div className="auth-input-wrapper">
+                      <Lock size={16} className="auth-input-icon" />
+                      <input
+                        type="password"
+                        autoComplete="new-password"
+                        required
+                        minLength={8}
+                        value={resetConfirmPassword}
+                        onChange={(e) => setResetConfirmPassword(e.target.value)}
+                        className="auth-input"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('login');
+                  setStatusMessage(null);
+                }}
+                className="auth-forgot-link"
+              >
+                Back to sign in
+              </button>
+            </>
           )}
 
-          <button type="submit" className="btn-gold auth-submit-btn font-royal" disabled={isSubmitting}>
-            <span>{isSubmitting ? 'Please wait...' : mode === 'login' ? 'Sign In to MOHERA' : 'Register Account'}</span>
-            <ArrowRight size={16} />
-          </button>
+          {mode !== 'reset' && (
+            <button type="submit" className="btn-gold auth-submit-btn font-royal" disabled={isSubmitting}>
+              <span>{isSubmitting ? 'Please wait...' : mode === 'login' ? 'Sign In to MOHERA' : 'Register Account'}</span>
+              <ArrowRight size={16} />
+            </button>
+          )}
+          {mode === 'reset' && resetOtpSent && (
+            <button type="submit" className="btn-gold auth-submit-btn font-royal" disabled={isSubmitting}>
+              <span>{isSubmitting ? 'Updating...' : 'Reset Password'}</span>
+              <ArrowRight size={16} />
+            </button>
+          )}
         </form>
 
       </div>

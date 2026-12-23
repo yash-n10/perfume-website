@@ -21,7 +21,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
   const [cart, setCart] = useState(null);
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
-  const [paymentMode, setPaymentMode] = useState('Cash on Delivery');
+  const [paymentMode, setPaymentMode] = useState('WhatsApp Payment');
   const [placedOrder, setPlacedOrder] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -210,10 +210,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
           payment_mode: paymentMode,
           items: cart.items.map((item) => ({
             product_id: item.product_id,
-            product_name: item.product_name,
             quantity: item.quantity,
-            unit_price: item.price,
-            total_price: item.subtotal,
           })),
         };
 
@@ -248,6 +245,12 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
       downloadInvoicePDF(placedOrder);
     }
   };
+
+  const whatsappPaymentUrl = placedOrder?.id
+    ? `https://wa.me/919031142434?text=${encodeURIComponent(
+      `Hello MOHERA, I placed order #${placedOrder.id} for ₹${Number(placedOrder.total_price).toLocaleString('en-IN')}. Please help me proceed with payment.`
+    )}`
+    : null;
 
   const selectedAddress = addresses.find((a) => a.id === selectedAddressId);
 
@@ -286,7 +289,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
 
         <div className="checkout-security-badge font-royal">
           <ShieldCheck size={14} className="gold-icon" />
-          <span>256-bit Secure Checkout</span>
+          <span>Secure Order Checkout</span>
         </div>
       </header>
 
@@ -722,15 +725,36 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
               <div className="checkout-step-card luxury-glass">
                 <div className="step-header">
                   <CreditCard size={20} className="gold-icon" />
-                  <h2 className="step-heading font-royal">Secure Payment</h2>
+                  <h2 className="step-heading font-royal">Payment Options</h2>
                 </div>
 
                 <p className="payment-intro font-poetic">
-                  Choose Cash on Delivery. Online payment is coming soon.
+                  Place your order and our team will get back to you shortly. For payment assistance, send your order ID to us on WhatsApp.
                 </p>
 
                 <div className="payment-options-list">
-                  {/* Option 1: Cash on Delivery */}
+                  <div className={`payment-option-wrapper ${paymentMode === 'WhatsApp Payment' ? 'selected' : ''}`}>
+                    <label className="payment-option-card">
+                      <input
+                        type="radio"
+                        name="payment_mode"
+                        value="WhatsApp Payment"
+                        checked={paymentMode === 'WhatsApp Payment'}
+                        onChange={(e) => setPaymentMode(e.target.value)}
+                      />
+                      <div className="payment-option-info">
+                        <div className="payment-title font-royal">
+                          <span>Continue Payment on WhatsApp</span>
+                          <span className="payment-popular-pill font-royal">Recommended</span>
+                        </div>
+                        <p className="payment-desc font-poetic">
+                          Place your order first. We'll show a WhatsApp QR code and a message with your order ID on the confirmation page.
+                        </p>
+                      </div>
+                    </label>
+                  </div>
+
+                  {/* Option 2: Cash on Delivery */}
                   <div className={`payment-option-wrapper ${paymentMode === 'Cash on Delivery' ? 'selected' : ''}`}>
                     <label className="payment-option-card">
                       <input
@@ -758,22 +782,6 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                         </div>
                       </div>
                     )}
-                  </div>
-
-                  {/* Online payments will be enabled once a payment gateway is available. */}
-                  <div className="payment-option-wrapper payment-option-disabled">
-                    <label className="payment-option-card">
-                      <input type="radio" name="payment_mode" disabled />
-                      <div className="payment-option-info">
-                        <div className="payment-title font-royal">
-                          <span>Online Payment</span>
-                          <span className="payment-coming-soon-pill font-royal">Coming Soon</span>
-                        </div>
-                        <p className="payment-desc font-poetic">
-                          Pay online by UPI, card, or net banking. This option is not available yet.
-                        </p>
-                      </div>
-                    </label>
                   </div>
                 </div>
 
@@ -903,12 +911,38 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
             Thank you, <span className="gold-gradient-text">{placedOrder?.customer_name}</span>
           </h2>
           <p className="confirm-desc font-poetic">
-            Your signature MOHERA fragrance has been booked. A confirmation receipt has been generated.
+            {placedOrder?.payment_mode === 'WhatsApp Payment'
+              ? 'Your order is being processed. We will get back to you shortly so you can proceed with payment on WhatsApp.'
+              : 'Your signature MOHERA fragrance has been booked. A confirmation receipt has been generated.'}
           </p>
 
           <div className="confirm-order-badge font-royal">
             <span>Order Reference: #{placedOrder?.id}</span>
           </div>
+
+          {placedOrder?.payment_mode === 'WhatsApp Payment' && whatsappPaymentUrl && (
+            <section className="whatsapp-payment-confirmation" aria-labelledby="whatsapp-payment-title">
+              <div>
+                <h3 id="whatsapp-payment-title" className="font-royal">Continue on WhatsApp</h3>
+                <p className="font-poetic">
+                  Scan the QR code or open WhatsApp. Your order ID will be included in the message so our team can help you complete payment.
+                </p>
+              </div>
+              <img
+                src="/whatsapp_qr.jpeg"
+                alt="MOHERA WhatsApp QR code"
+                className="whatsapp-payment-qr"
+              />
+              <a
+                href={whatsappPaymentUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-gold font-royal whatsapp-payment-link"
+              >
+                Send Order #{placedOrder.id} on WhatsApp
+              </a>
+            </section>
+          )}
 
           <div className="confirm-details-grid">
             <div className="confirm-detail-card">

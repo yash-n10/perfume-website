@@ -13,6 +13,8 @@ import CheckoutPage from './components/CheckoutPage';
 import AddressBook from './components/AddressBook';
 import MyOrders from './components/MyOrders';
 import Profile from './components/Profile';
+import ProductPage from './components/ProductPage';
+import { allProducts } from './products';
 import { api, getAccessToken, clearAccessToken } from './api';
 import {
   getGuestCart,
@@ -211,6 +213,13 @@ export default function App() {
     routeInfo.hash === '#/addresses' ||
     routeInfo.hash === '#addresses';
 
+  const productRouteMatch = (routeInfo.hash.match(/^#\/product\/([^/?]+)\/?$/) ||
+    routeInfo.path.match(/^\/product\/([^/?]+)\/?$/));
+  const productSlug = productRouteMatch?.[1];
+  const selectedProduct = productSlug
+    ? allProducts.find((product) => product.slug === productSlug)
+    : null;
+
   if (isAdminRoute) {
     return <AdminPanel />;
   }
@@ -266,7 +275,14 @@ export default function App() {
       />
 
       {/* MAIN VIEWPORT ROUTER */}
-      {isCheckoutRoute || isPaymentRoute ? (
+      {productRouteMatch ? (
+        <ProductPage
+          key={productSlug}
+          product={selectedProduct}
+          onCartUpdated={(newCart) => setCart(newCart)}
+          onOpenCart={() => setIsCartOpen(true)}
+        />
+      ) : isCheckoutRoute || isPaymentRoute ? (
         <CheckoutPage
           user={user}
           initialStep={isPaymentRoute ? 3 : 1}

@@ -1402,7 +1402,7 @@ export default function AdminPanel() {
                               step="0.01"
                               min="0"
                               className="admin-plain-input with-adornment"
-                              placeholder="2499.00"
+                              placeholder="990.00"
                               value={productForm.price}
                               onChange={e => setProductForm(p => ({ ...p, price: e.target.value }))}
                               required
