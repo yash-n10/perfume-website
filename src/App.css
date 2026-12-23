@@ -5851,7 +5851,11 @@ select option:hover {
 /* Responsive tweaks */
 @media (max-width: 900px) {
   .checkout-layout-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkout-layout-grid > * {
+    min-width: 0;
   }
 
   .confirm-details-grid {
@@ -5860,6 +5864,66 @@ select option:hover {
 }
 
 @media (max-width: 600px) {
+  .checkout-header {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .checkout-brand {
+    margin-left: auto;
+  }
+
+  .checkout-logo-img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .checkout-brand-title {
+    font-size: 1.05rem;
+    letter-spacing: 0.12em;
+  }
+
+  .checkout-security-badge {
+    margin-left: auto;
+    padding: 5px 10px;
+    font-size: 0.62rem;
+  }
+
+  .checkout-progress-bar {
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .progress-step {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+  }
+
+  .progress-line {
+    flex: 0 0 12px;
+    margin-top: 13px;
+  }
+
+  .step-title {
+    font-size: 0.58rem;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .checkout-step-card,
+  .checkout-summary-card {
+    min-width: 0;
+    padding: 24px 18px;
+  }
+
+  .checkout-summary-card {
+    position: static;
+  }
+
   .whatsapp-payment-confirmation {
     grid-template-columns: 1fr;
     justify-items: center;
