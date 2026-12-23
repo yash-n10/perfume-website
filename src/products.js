@@ -225,6 +225,7 @@ export const devinoireProducts = [
   { id: 13, slug: 'devinoire-sephora', name: 'Devinoire Sephora', shortName: 'sephora', price: 1259, collection: 'Devinoire Collection', category: 'devinoire', description: 'A captivating Devinoire composition blending radiance, warmth and modern allure.' },
 ].map((product) => ({
   ...product,
+  category: ['ares', 'hades', 'orion', 'nereus'].includes(product.shortName) ? 'male' : 'female',
   punchline: 'Discover the character within.',
   image: `/products/devinoire/${product.shortName}.jpeg`,
 }));

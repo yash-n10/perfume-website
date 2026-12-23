@@ -85,6 +85,9 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
   const filteredProducts = activeCategory === 'all'
     ? visibleProducts
     : visibleProducts.filter((product) => product.category === activeCategory);
+  const filteredDevinoireProducts = ['male', 'female'].includes(activeCategory)
+    ? devinoireProducts.filter((product) => product.category === activeCategory)
+    : devinoireProducts;
 
   return (
     <>
@@ -276,8 +279,32 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
           </p>
         </div>
 
+        <div className="collection-filter-tabs" aria-label="Filter Devinoire fragrances by gender">
+          <button
+            type="button"
+            onClick={() => setActiveCategory('all')}
+            className={`filter-tab-btn ${activeCategory !== 'male' && activeCategory !== 'female' ? 'active' : ''}`}
+          >
+            All Devinoire
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveCategory('female')}
+            className={`filter-tab-btn ${activeCategory === 'female' ? 'active' : ''}`}
+          >
+            Female
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveCategory('male')}
+            className={`filter-tab-btn ${activeCategory === 'male' ? 'active' : ''}`}
+          >
+            Male
+          </button>
+        </div>
+
         <div className="devinoire-products-grid">
-          {devinoireProducts.map((p) => {
+          {filteredDevinoireProducts.map((p) => {
             const isAdding = addingId === `devinoire-${p.name}`;
             const isJustAdded = justAddedId === `devinoire-${p.name}`;
             const { price, sellingPrice } = getProductPrices(p);
