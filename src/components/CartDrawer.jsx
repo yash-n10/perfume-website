@@ -185,14 +185,14 @@ export default function CartDrawer({
               </div>
             )}
             <div className="cart-summary-row">
-              <span className="cart-summary-label font-royal">Shipping</span>
-              <span className="cart-summary-value cart-free-shipping font-royal">COMPLIMENTARY</span>
+              <span className="cart-summary-label font-royal">Delivery at checkout</span>
+              <span className="cart-summary-value cart-free-shipping font-royal">From ₹60</span>
             </div>
 
             <div className="cart-divider" />
 
             <div className="cart-summary-row cart-total-row">
-              <span className="cart-total-label font-royal">Total</span>
+              <span className="cart-total-label font-royal">Items total</span>
               <span className="cart-total-value font-royal gold-gradient-text">
                 ₹{total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </span>

@@ -3,7 +3,7 @@ import {
   User, Package, MapPin, Star, Sparkles, Download,
   CheckCircle2, Clock, XCircle, ArrowLeft, Plus,
   Edit2, Trash2, Home, Building2, ShoppingBag, X,
-  ExternalLink, Calendar, CreditCard, MessageSquare, ShieldCheck
+  ExternalLink, Calendar, CreditCard, MessageSquare, ShieldCheck, Truck
 } from 'lucide-react';
 import { api, getAccessToken } from '../api';
 import { downloadInvoicePDF } from '../utils/invoiceGenerator';
@@ -529,6 +529,14 @@ export default function Profile({ user, onRequireAuth, initialTab = 'orders' }) 
                             Mode: <strong>{order.payment_mode}</strong>
                           </span>
                         </div>
+                        {Number(order.delivery_charge || 0) > 0 && (
+                          <div className="order-meta-row">
+                            <Truck size={14} className="gold-icon" />
+                            <span className="order-meta-text font-royal">
+                              {order.delivery_method === 'same_day' ? 'Same-day' : 'Standard'} delivery: <strong>₹{Number(order.delivery_charge).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                            </span>
+                          </div>
+                        )}
                       </div>
 
                       <div className="order-footer-actions">

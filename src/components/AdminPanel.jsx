@@ -934,6 +934,11 @@ export default function AdminPanel() {
                                       </div>
                                       <div className="expanded-footer-info">
                                         <span>Delivery Address: <strong>{order.address || 'In-Store Counter'}</strong></span>
+                                        {Number(order.delivery_charge || 0) > 0 && (
+                                          <span>
+                                            Delivery: <strong>{order.delivery_method === 'same_day' ? 'Same-day' : 'Standard'} (₹{Number(order.delivery_charge).toLocaleString('en-IN', { minimumFractionDigits: 2 })})</strong>
+                                          </span>
+                                        )}
                                         <span>GSTIN: <strong>{order.gst_number || '20BAFPM0160B1ZO'}</strong></span>
                                       </div>
                                     </div>

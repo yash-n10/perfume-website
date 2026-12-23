@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   PackageCheck, ArrowLeft, Download, Clock,
   CheckCircle2, XCircle, AlertCircle, ShoppingBag,
-  Sparkles, ExternalLink, Calendar, MapPin, CreditCard,
+  Sparkles, ExternalLink, Calendar, MapPin, CreditCard, Truck,
   Star, MessageSquare, X
 } from 'lucide-react';
 import { api, getAccessToken } from '../api';
@@ -345,6 +345,14 @@ export default function MyOrders({ user, onRequireAuth }) {
                         Payment Mode: <strong>{order.payment_mode}</strong>
                       </span>
                     </div>
+                    {Number(order.delivery_charge || 0) > 0 && (
+                      <div className="order-meta-row">
+                        <Truck size={14} className="gold-icon" />
+                        <span className="order-meta-text font-royal">
+                          {order.delivery_method === 'same_day' ? 'Same-day' : 'Standard'} delivery: <strong>₹{Number(order.delivery_charge).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <div className="order-footer-actions">

@@ -21,19 +21,32 @@ import {
 } from '../utils/comboManager';
 import logo from '/logo_white.png';
 
+const SAME_DAY_DELIVERY_CITIES = new Set([
+  'delhi',
+  'new delhi',
+  'noida',
+  'greater noida',
+  'ghaziabad',
+  'gurgaon',
+  'gurugram',
+]);
+
+function isSameDayDeliveryCity(city) {
+  const normalizedCity = String(city || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  return SAME_DAY_DELIVERY_CITIES.has(normalizedCity) || normalizedCity.endsWith(' delhi');
+}
+
 export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initialStep = 1 }) {
   const [step, setStep] = useState(initialStep); // 1: Cart Review, 2: Address, 3: Payment, 4: Confirmation
   const [cart, setCart] = useState(null);
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
   const [paymentMode, setPaymentMode] = useState('WhatsApp Payment');
+  const [deliveryMethod, setDeliveryMethod] = useState('standard');
   const [placedOrder, setPlacedOrder] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
-
-  const isLoggedIn = Boolean(getAccessToken());
-  const cartView = getCartWithBuildCombos(cart);
 
   // New address / guest address form
   const [showNewAddressForm, setShowNewAddressForm] = useState(false);
@@ -49,6 +62,19 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
     pincode: '',
     is_default: false,
   });
+
+  const isLoggedIn = Boolean(getAccessToken());
+  const cartView = getCartWithBuildCombos(cart);
+  const selectedAddress = addresses.find((address) => address.id === selectedAddressId);
+  const deliveryCity = isLoggedIn && selectedAddress && !showNewAddressForm
+    ? selectedAddress.city
+    : newAddress.city;
+  const sameDayDeliveryAvailable = isSameDayDeliveryCity(deliveryCity);
+  const checkoutDeliveryMethod = sameDayDeliveryAvailable && deliveryMethod === 'same_day'
+    ? 'same_day'
+    : 'standard';
+  const deliveryCharge = checkoutDeliveryMethod === 'same_day' ? 100 : 60;
+  const checkoutTotal = Math.round((cartView.total + deliveryCharge + Number.EPSILON) * 100) / 100;
 
   // Load cart and addresses on mount or when user changes
   useEffect(() => {
@@ -183,6 +209,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
 
         const payload = {
           payment_mode: paymentMode,
+          delivery_method: checkoutDeliveryMethod,
           combos: cartView.combos.map(({ product_ids }) => ({ product_ids })),
         };
         if (selectedAddressId) {
@@ -219,6 +246,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
           state: newAddress.state.trim(),
           pincode: newAddress.pincode.trim(),
           payment_mode: paymentMode,
+          delivery_method: checkoutDeliveryMethod,
           combos: cartView.combos.map(({ product_ids }) => ({ product_ids })),
           items: cart.items.map((item) => ({
             product_id: item.product_id,
@@ -266,8 +294,6 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
       `Hello MOHERA, I placed order #${placedOrder.id} for ₹${Number(placedOrder.total_price).toLocaleString('en-IN')}. Please help me proceed with payment.`
     )}`
     : null;
-
-  const selectedAddress = addresses.find((a) => a.id === selectedAddressId);
 
   if (isLoading) {
     return (
@@ -510,6 +536,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                           onClick={() => {
                             setSelectedAddressId(addr.id);
                             setShowNewAddressForm(false);
+                            setDeliveryMethod('standard');
                           }}
                         >
                           <div className="address-select-header">
@@ -543,6 +570,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                     onClick={() => {
                       setShowNewAddressForm(true);
                       setSelectedAddressId(null);
+                      setDeliveryMethod('standard');
                     }}
                     className="btn-outline-gold checkout-add-address-trigger font-royal"
                   >
@@ -564,6 +592,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                           onClick={() => {
                             setShowNewAddressForm(false);
                             setSelectedAddressId(addresses[0]?.id || null);
+                            setDeliveryMethod('standard');
                           }}
                           className="cancel-form-link font-royal"
                         >
@@ -641,7 +670,12 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                           required
                           placeholder="e.g. Mumbai, New Delhi"
                           value={newAddress.city}
-                          onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
+                          onChange={(e) => {
+                            setNewAddress({ ...newAddress, city: e.target.value });
+                            if (!isSameDayDeliveryCity(e.target.value)) {
+                              setDeliveryMethod('standard');
+                            }
+                          }}
                           className="checkout-input"
                         />
                       </div>
@@ -803,6 +837,50 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                   </div>
                 </div>
 
+                <section className="delivery-method-section" aria-labelledby="delivery-method-heading">
+                  <h3 id="delivery-method-heading" className="font-royal">Choose Delivery</h3>
+                  <div className={`payment-option-wrapper ${checkoutDeliveryMethod === 'standard' ? 'selected' : ''}`}>
+                    <label className="payment-option-card">
+                      <input
+                        type="radio"
+                        name="delivery_method"
+                        value="standard"
+                        checked={checkoutDeliveryMethod === 'standard'}
+                        onChange={() => setDeliveryMethod('standard')}
+                      />
+                      <div className="payment-option-info">
+                        <div className="payment-title font-royal">
+                          <span>Standard Delivery</span>
+                          <span>₹60</span>
+                        </div>
+                        <p className="payment-desc font-poetic">Available for all delivery locations.</p>
+                      </div>
+                    </label>
+                  </div>
+                  {sameDayDeliveryAvailable && (
+                    <div className={`payment-option-wrapper ${checkoutDeliveryMethod === 'same_day' ? 'selected' : ''}`}>
+                      <label className="payment-option-card">
+                        <input
+                          type="radio"
+                          name="delivery_method"
+                          value="same_day"
+                          checked={checkoutDeliveryMethod === 'same_day'}
+                          onChange={() => setDeliveryMethod('same_day')}
+                        />
+                        <div className="payment-option-info">
+                          <div className="payment-title font-royal">
+                            <span>Delhi NCR Same-Day Delivery</span>
+                            <span>₹100</span>
+                          </div>
+                          <p className="payment-desc font-poetic">
+                            Available in Delhi, Noida, Ghaziabad, and Gurgaon.
+                          </p>
+                        </div>
+                      </label>
+                    </div>
+                  )}
+                </section>
+
                 {/* Selected / Guest Address Preview */}
                 <div className="payment-delivery-summary">
                   <div className="delivery-summary-header font-royal">
@@ -847,7 +925,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                     className="btn-gold checkout-place-order-btn font-royal"
                   >
                     <Sparkles size={16} />
-                    <span>{isSubmitting ? 'Securing Your Order...' : `Place Order (₹${cartView.total.toLocaleString('en-IN')})`}</span>
+                    <span>{isSubmitting ? 'Securing Your Order...' : `Place Order (₹${checkoutTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })})`}</span>
                   </button>
                 </div>
               </div>
@@ -886,8 +964,10 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                   </div>
                 )}
                 <div className="calc-row">
-                  <span className="font-royal">Delivery</span>
-                  <span className="calc-free font-royal">COMPLIMENTARY</span>
+                  <span className="font-royal">
+                    {checkoutDeliveryMethod === 'same_day' ? 'Same-Day Delivery' : 'Standard Delivery'}
+                  </span>
+                  <span className="font-royal">₹{deliveryCharge.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                 </div>
                 <div className="calc-row">
                   <span className="font-royal">GST (18% Included)</span>
@@ -901,7 +981,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                 <div className="calc-row calc-total-row">
                   <span className="calc-total-label font-royal">Total Amount</span>
                   <span className="calc-total-amount font-royal gold-gradient-text">
-                    ₹{cartView.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    ₹{checkoutTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
               </div>
@@ -979,6 +1059,15 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
             <div className="confirm-detail-card">
               <span className="detail-card-label font-royal">Payment Mode</span>
               <p className="detail-card-val font-royal">{placedOrder?.payment_mode}</p>
+            </div>
+
+            <div className="confirm-detail-card">
+              <span className="detail-card-label font-royal">Delivery Method</span>
+              <p className="detail-card-val font-royal">
+                {placedOrder?.delivery_method === 'same_day' ? 'Same-Day Delivery' : 'Standard Delivery'}
+                {' — ₹'}
+                {Number(placedOrder?.delivery_charge || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              </p>
             </div>
 
             <div className="confirm-detail-card">

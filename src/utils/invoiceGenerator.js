@@ -217,34 +217,45 @@ export async function downloadInvoicePDF(order, gstNumber = '20BAFPM0160B1ZO') {
   // ── 4. Totals & Tax Calculation ──────────────────────────────────────────
   const totalsBoxWidth = 80;
   const totalsBoxX = pageWidth - margin - totalsBoxWidth;
+  const grandTotal = Number(order.total_price || 0);
+  const deliveryCharge = Number(order.delivery_charge || 0);
+  const merchandiseTotal = Math.max(0, grandTotal - deliveryCharge);
+  const deliveryLabel = order.delivery_method === 'same_day' ? 'Same-day delivery' : 'Standard delivery';
+  const grandTotalY = deliveryCharge > 0 ? 34 : 26;
 
   doc.setFillColor(250, 248, 245);
   doc.setDrawColor(220, 210, 195);
-  doc.roundedRect(totalsBoxX, finalY, totalsBoxWidth, 32, 2, 2, 'FD');
-
-  const grandTotal = Number(order.total_price || 0);
+  doc.roundedRect(totalsBoxX, finalY, totalsBoxWidth, deliveryCharge > 0 ? 39 : 32, 2, 2, 'FD');
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(80, 80, 80);
   doc.text('Subtotal (Exclusive):', totalsBoxX + 4, finalY + 7);
   doc.setTextColor(20, 20, 20);
-  doc.text(`INR ${(grandTotal / 1.18).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`, pageWidth - margin - 4, finalY + 7, { align: 'right' });
+  doc.text(`INR ${(merchandiseTotal / 1.18).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`, pageWidth - margin - 4, finalY + 7, { align: 'right' });
 
   doc.setTextColor(80, 80, 80);
   doc.text('GST (18% Applicable):', totalsBoxX + 4, finalY + 14);
   doc.setTextColor(20, 20, 20);
-  doc.text(`INR ${(grandTotal - (grandTotal / 1.18)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`, pageWidth - margin - 4, finalY + 14, { align: 'right' });
+  doc.text(`INR ${(merchandiseTotal - (merchandiseTotal / 1.18)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`, pageWidth - margin - 4, finalY + 14, { align: 'right' });
+
+  if (deliveryCharge > 0) {
+    doc.setTextColor(80, 80, 80);
+    doc.text(`${deliveryLabel}:`, totalsBoxX + 4, finalY + 21);
+    doc.setTextColor(20, 20, 20);
+    doc.text(`INR ${deliveryCharge.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`, pageWidth - margin - 4, finalY + 21, { align: 'right' });
+  }
 
   doc.setDrawColor(180, 140, 32);
   doc.setLineWidth(0.6);
-  doc.line(totalsBoxX + 4, finalY + 18, pageWidth - margin - 4, finalY + 18);
+  const dividerY = deliveryCharge > 0 ? 25 : 18;
+  doc.line(totalsBoxX + 4, finalY + dividerY, pageWidth - margin - 4, finalY + dividerY);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10.5);
   doc.setTextColor(180, 140, 32);
-  doc.text('Grand Total:', totalsBoxX + 4, finalY + 26);
-  doc.text(`INR ${grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`, pageWidth - margin - 4, finalY + 26, { align: 'right' });
+  doc.text('Grand Total:', totalsBoxX + 4, finalY + grandTotalY);
+  doc.text(`INR ${grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`, pageWidth - margin - 4, finalY + grandTotalY, { align: 'right' });
 
   // ── 5. Terms & Signature Box ─────────────────────────────────────────────
   const noteY = finalY;
@@ -300,6 +311,9 @@ export function printInvoice(order, gstNumber = '20BAFPM0160B1ZO') {
     : new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
   const grandTotal = Number(order.total_price || 0);
+  const deliveryCharge = Number(order.delivery_charge || 0);
+  const merchandiseTotal = Math.max(0, grandTotal - deliveryCharge);
+  const deliveryLabel = order.delivery_method === 'same_day' ? 'Same-day delivery' : 'Standard delivery';
   const items = order.items || [];
 
   const itemsHtml = items.map((item, idx) => `
@@ -396,12 +410,18 @@ export function printInvoice(order, gstNumber = '20BAFPM0160B1ZO') {
         <table class="totals-table">
           <tr>
             <td style="color: #666;">Subtotal:</td>
-            <td style="text-align: right; font-weight: 600;">₹${(grandTotal / 1.18).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+            <td style="text-align: right; font-weight: 600;">₹${(merchandiseTotal / 1.18).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
           </tr>
           <tr>
             <td style="color: #666;">GST (18% Included):</td>
-            <td style="text-align: right; font-weight: 600;">₹${(grandTotal - (grandTotal / 1.18)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+            <td style="text-align: right; font-weight: 600;">₹${(merchandiseTotal - (merchandiseTotal / 1.18)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
           </tr>
+          ${deliveryCharge > 0 ? `
+          <tr>
+            <td style="color: #666;">${deliveryLabel}:</td>
+            <td style="text-align: right; font-weight: 600;">₹${deliveryCharge.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+          </tr>
+          ` : ''}
           <tr class="grand-total">
             <td>Grand Total:</td>
             <td style="text-align: right;">₹${grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
