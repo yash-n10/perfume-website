@@ -117,7 +117,13 @@ export const api = {
             method: 'PATCH',
             headers,
             body: JSON.stringify(payload),
-        }).then(r => r.json());
+        }).then(async response => {
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(data.detail || `Request failed (${response.status})`);
+            }
+            return data;
+        });
     },
     getOrder: (token, orderId) => {
         const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };

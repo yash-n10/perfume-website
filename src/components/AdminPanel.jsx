@@ -199,17 +199,26 @@ export default function AdminPanel() {
     }
   };
 
-  const handlePaidStatusToggle = async (order) => {
+  const handleConfirmPaymentReceived = async (order) => {
     if (!token) return;
-    const newPaidStatus = order.paid_status === 1 ? 0 : 1;
     setUpdatingId(order.id);
     try {
-      const updated = await api.updateOrderStatus(token, order.id, { paid_status: newPaidStatus });
+      const updated = await api.updateOrderStatus(token, order.id, {
+        payment_status: 'success',
+        paid_status: 1,
+      });
       if (updated?.id) {
-        setOrders(prev => prev.map(o => o.id === order.id ? { ...o, paid_status: updated.paid_status } : o));
+        setOrders(prev => prev.map(o => o.id === order.id ? {
+          ...o,
+          payment_status: updated.payment_status,
+          paid_status: updated.paid_status,
+        } : o));
+        alert(updated.email_sent
+          ? 'Payment marked as received. A confirmation email was sent to the customer.'
+          : 'Payment marked as received, but the confirmation email could not be sent. Check the customer email and email settings.');
       }
     } catch (err) {
-      alert(`Could not toggle paid status: ${err.message}`);
+      alert(`Could not confirm payment: ${err.message}`);
     } finally {
       setUpdatingId(null);
     }
@@ -842,10 +851,17 @@ export default function AdminPanel() {
                                   <button
                                     type="button"
                                     className={`order-paid-toggle ${order.paid_status === 1 ? 'paid-yes' : 'paid-no'}`}
-                                    onClick={() => handlePaidStatusToggle(order)}
-                                    title="Click to toggle Paid/Unpaid"
+                                    onClick={() => handleConfirmPaymentReceived(order)}
+                                    disabled={order.paid_status === 1 || updatingId === order.id}
+                                    title={order.paid_status === 1
+                                      ? 'Payment received'
+                                      : 'Confirm payment received and email the customer'}
                                   >
-                                    {order.paid_status === 1 ? 'Paid' : 'Unpaid'}
+                                    {updatingId === order.id
+                                      ? 'Updating...'
+                                      : order.paid_status === 1
+                                        ? 'Paid'
+                                        : 'Confirm payment received'}
                                   </button>
                                 </td>
                                 <td>

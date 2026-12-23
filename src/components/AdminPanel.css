@@ -1611,9 +1611,13 @@
   border-color: #fecaca;
 }
 
-.order-paid-toggle:hover {
+.order-paid-toggle:not(:disabled):hover {
   opacity: 0.8;
   transform: scale(1.03);
+}
+
+.order-paid-toggle:disabled {
+  cursor: default;
 }
 
 .order-items-preview-cell {
