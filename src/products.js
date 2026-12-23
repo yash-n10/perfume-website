@@ -215,14 +215,14 @@ export const defaultProducts = [
 ];
 
 export const devinoireProducts = [
-  { id: 6, slug: 'devinoire-aphira', name: 'Devinoire Aphira', shortName: 'aphira', price: 990, collection: 'Devinoire Collection', category: 'devinoire', description: 'A distinctive Devinoire creation with a character revealed through its carefully composed fragrance notes.' },
-  { id: 7, slug: 'devinoire-ares', name: 'Devinoire Ares', shortName: 'ares', price: 990, collection: 'Devinoire Collection', category: 'devinoire', description: 'A bold, magnetic Devinoire fragrance shaped by strength, presence and lasting character.' },
-  { id: 8, slug: 'devinoire-athena', name: 'Devinoire Athena', shortName: 'athena', price: 990, collection: 'Devinoire Collection', category: 'devinoire', description: 'An elegant Devinoire composition that balances clarity, confidence and modern sophistication.' },
-  { id: 9, slug: 'devinoire-hades', name: 'Devinoire Hades', shortName: 'hades', price: 990, collection: 'Devinoire Collection', category: 'devinoire', description: 'A dark, atmospheric Devinoire fragrance with depth and an unforgettable trail.' },
-  { id: 10, slug: 'devinoire-hera', name: 'Devinoire Hera', shortName: 'hera', price: 990, collection: 'Devinoire Collection', category: 'devinoire', description: 'A refined Devinoire fragrance celebrating grace, poise and expressive femininity.' },
-  { id: 11, slug: 'devinoire-nereus', name: 'Devinoire Nereus', shortName: 'nereus', price: 990, collection: 'Devinoire Collection', category: 'devinoire', description: 'A fluid, evocative Devinoire fragrance inspired by mystery and open horizons.' },
-  { id: 12, slug: 'devinoire-orion', name: 'Devinoire Orion', shortName: 'orion', price: 990, collection: 'Devinoire Collection', category: 'devinoire', description: 'A luminous Devinoire fragrance with a commanding presence and celestial depth.' },
-  { id: 13, slug: 'devinoire-sephora', name: 'Devinoire Sephora', shortName: 'sephora', price: 990, collection: 'Devinoire Collection', category: 'devinoire', description: 'A captivating Devinoire composition blending radiance, warmth and modern allure.' },
+  { id: 6, slug: 'devinoire-aphira', name: 'Devinoire Aphira', shortName: 'aphira', price: 1259, collection: 'Devinoire Collection', category: 'devinoire', description: 'A distinctive Devinoire creation with a character revealed through its carefully composed fragrance notes.' },
+  { id: 7, slug: 'devinoire-ares', name: 'Devinoire Ares', shortName: 'ares', price: 1259, collection: 'Devinoire Collection', category: 'devinoire', description: 'A bold, magnetic Devinoire fragrance shaped by strength, presence and lasting character.' },
+  { id: 8, slug: 'devinoire-athena', name: 'Devinoire Athena', shortName: 'athena', price: 1259, collection: 'Devinoire Collection', category: 'devinoire', description: 'An elegant Devinoire composition that balances clarity, confidence and modern sophistication.' },
+  { id: 9, slug: 'devinoire-hades', name: 'Devinoire Hades', shortName: 'hades', price: 1259, collection: 'Devinoire Collection', category: 'devinoire', description: 'A dark, atmospheric Devinoire fragrance with depth and an unforgettable trail.' },
+  { id: 10, slug: 'devinoire-hera', name: 'Devinoire Hera', shortName: 'hera', price: 1259, collection: 'Devinoire Collection', category: 'devinoire', description: 'A refined Devinoire fragrance celebrating grace, poise and expressive femininity.' },
+  { id: 11, slug: 'devinoire-nereus', name: 'Devinoire Nereus', shortName: 'nereus', price: 1259, collection: 'Devinoire Collection', category: 'devinoire', description: 'A fluid, evocative Devinoire fragrance inspired by mystery and open horizons.' },
+  { id: 12, slug: 'devinoire-orion', name: 'Devinoire Orion', shortName: 'orion', price: 1259, collection: 'Devinoire Collection', category: 'devinoire', description: 'A luminous Devinoire fragrance with a commanding presence and celestial depth.' },
+  { id: 13, slug: 'devinoire-sephora', name: 'Devinoire Sephora', shortName: 'sephora', price: 1259, collection: 'Devinoire Collection', category: 'devinoire', description: 'A captivating Devinoire composition blending radiance, warmth and modern allure.' },
 ].map((product) => ({
   ...product,
   punchline: 'Discover the character within.',
