@@ -266,11 +266,11 @@ export async function downloadInvoicePDF(order, gstNumber = '20BAFPM0160B1ZO') {
     '• Handcrafted luxury artisanal fragrances formulated with fine botanical absolutes.',
     '• Goods once delivered cannot be returned or exchanged due to hygiene and artisanal integrity.',
     '• Store bottles in cool, dark environments away from direct thermal exposure.',
-    '• This is a system-generated electronic tax invoice and requires no physical seal.',
+    '• This is a computer-generated receipt. No signature is required.',
   ];
   termsText.forEach((t, i) => doc.text(t, margin + 4, noteY + 12 + (i * 4.5)));
 
-  // ── 6. Bottom Footer & Signature ─────────────────────────────────────────
+  // ── 6. Bottom Footer ─────────────────────────────────────────────────────
   const footerY = pageHeight - 16;
   doc.setDrawColor(220, 210, 195);
   doc.setLineWidth(0.4);
@@ -279,10 +279,9 @@ export async function downloadInvoicePDF(order, gstNumber = '20BAFPM0160B1ZO') {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(120, 120, 120);
-  doc.text('Thank you for choosing MOHERA Haute Parfumerie • www.mohera.in', margin, footerY);
-
-  doc.setFont('helvetica', 'italic');
-  doc.text('Authorized Signatory for MOHERA Luxury Fragrances', pageWidth - margin, footerY, { align: 'right' });
+  doc.text('Thank you for choosing MOHERA Haute Parfumerie • www.mohera.in', pageWidth / 2, footerY, { align: 'center' });
+  doc.setFontSize(7);
+  doc.text('Computer-generated receipt • No signature required', pageWidth / 2, footerY + 4, { align: 'center' });
 
   // Save the PDF
   const filename = `MOHERA_Invoice_#${order.id || 'Order'}.pdf`;
@@ -415,7 +414,7 @@ export function printInvoice(order, gstNumber = '20BAFPM0160B1ZO') {
 
         <div class="footer">
           <span>Thank you for choosing MOHERA Haute Parfumerie • www.mohera.in</span>
-          <span>Authorized Signatory</span>
+          <span>Computer-generated receipt • No signature required</span>
         </div>
       </div>
       <script>
