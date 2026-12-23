@@ -22,6 +22,10 @@ import {
   updateGuestCartQuantity,
   removeFromGuestCart,
 } from './utils/cartManager';
+import {
+  clearBuildCombos,
+  reconcileBuildCombos,
+} from './utils/comboManager';
 import './App.css';
 
 export default function App() {
@@ -73,12 +77,16 @@ export default function App() {
   const refreshCart = useCallback(async () => {
     if (!getAccessToken()) {
       const sessionCart = getGuestCart();
+      reconcileBuildCombos(sessionCart);
       setCart(sessionCart);
       return;
     }
     try {
       const cartData = await api.getCart();
-      if (cartData) setCart(cartData);
+      if (cartData) {
+        reconcileBuildCombos(cartData);
+        setCart(cartData);
+      }
     } catch {
       // ignore
     }
@@ -99,6 +107,7 @@ export default function App() {
   useEffect(() => {
     if (!getAccessToken()) {
       const sessionCart = getGuestCart();
+      reconcileBuildCombos(sessionCart);
       setCart(sessionCart);
       return;
     }
@@ -127,22 +136,30 @@ export default function App() {
         }));
         const mergedCart = await api.syncCart(syncItems);
         clearGuestCart();
+        reconcileBuildCombos(mergedCart);
         setCart(mergedCart);
       } catch (err) {
         console.warn('Failed to sync guest cart on login:', err);
         clearGuestCart();
         const dbCart = await api.getCart().catch(() => null);
-        if (dbCart) setCart(dbCart);
+        if (dbCart) {
+          reconcileBuildCombos(dbCart);
+          setCart(dbCart);
+        }
       }
     } else {
       const dbCart = await api.getCart().catch(() => null);
-      if (dbCart) setCart(dbCart);
+      if (dbCart) {
+        reconcileBuildCombos(dbCart);
+        setCart(dbCart);
+      }
     }
   }, []);
 
   // Handle user logout
   const handleLogout = useCallback(() => {
     clearAccessToken();
+    clearBuildCombos();
     setUser(null);
     setCart(getGuestCart());
   }, []);
@@ -151,6 +168,7 @@ export default function App() {
   const handleUpdateCartQuantity = async (itemId, newQty) => {
     if (!getAccessToken()) {
       const updated = updateGuestCartQuantity(itemId, newQty);
+      reconcileBuildCombos(updated);
       setCart(updated);
       return;
     }
@@ -158,6 +176,7 @@ export default function App() {
     setIsCartLoading(true);
     try {
       const updated = await api.updateCartItem(itemId, newQty);
+      reconcileBuildCombos(updated);
       setCart(updated);
     } catch (err) {
       alert(err.message || 'Failed to update item quantity.');
@@ -169,6 +188,7 @@ export default function App() {
   const handleRemoveCartItem = async (itemId) => {
     if (!getAccessToken()) {
       const updated = removeFromGuestCart(itemId);
+      reconcileBuildCombos(updated);
       setCart(updated);
       return;
     }
@@ -176,6 +196,7 @@ export default function App() {
     setIsCartLoading(true);
     try {
       const updated = await api.removeCartItem(itemId);
+      reconcileBuildCombos(updated);
       setCart(updated);
     } catch (err) {
       alert(err.message || 'Failed to remove item.');

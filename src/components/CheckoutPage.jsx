@@ -14,6 +14,11 @@ import {
   removeFromGuestCart,
   clearGuestCart,
 } from '../utils/cartManager';
+import {
+  clearBuildCombos,
+  getCartWithBuildCombos,
+  reconcileBuildCombos,
+} from '../utils/comboManager';
 import logo from '/logo_white.png';
 
 export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initialStep = 1 }) {
@@ -28,6 +33,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
   const [errorMessage, setErrorMessage] = useState(null);
 
   const isLoggedIn = Boolean(getAccessToken());
+  const cartView = getCartWithBuildCombos(cart);
 
   // New address / guest address form
   const [showNewAddressForm, setShowNewAddressForm] = useState(false);
@@ -55,7 +61,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
             api.getCart().catch(() => null),
             api.getAddresses().catch(() => []),
           ]);
-          setCart(cartData);
+          setCart(reconcileBuildCombos(cartData));
           setAddresses(addressList || []);
 
           if (addressList && addressList.length > 0) {
@@ -68,7 +74,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
         } else {
           // Guest Cart from Session
           const sessionCart = getGuestCart();
-          setCart(sessionCart);
+          setCart(reconcileBuildCombos(sessionCart));
           setAddresses([]);
           setShowNewAddressForm(true);
         }
@@ -92,10 +98,12 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
     try {
       if (isLoggedIn) {
         const updated = await api.updateCartItem(itemId, qty);
+        reconcileBuildCombos(updated);
         setCart(updated);
         onCartUpdated?.(updated);
       } else {
         const updated = updateGuestCartQuantity(itemId, qty);
+        reconcileBuildCombos(updated);
         setCart(updated);
         onCartUpdated?.(updated);
       }
@@ -108,10 +116,12 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
     try {
       if (isLoggedIn) {
         const updated = await api.removeCartItem(itemId);
+        reconcileBuildCombos(updated);
         setCart(updated);
         onCartUpdated?.(updated);
       } else {
         const updated = removeFromGuestCart(itemId);
+        reconcileBuildCombos(updated);
         setCart(updated);
         onCartUpdated?.(updated);
       }
@@ -173,6 +183,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
 
         const payload = {
           payment_mode: paymentMode,
+          combos: cartView.combos.map(({ product_ids }) => ({ product_ids })),
         };
         if (selectedAddressId) {
           payload.address_id = selectedAddressId;
@@ -208,6 +219,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
           state: newAddress.state.trim(),
           pincode: newAddress.pincode.trim(),
           payment_mode: paymentMode,
+          combos: cartView.combos.map(({ product_ids }) => ({ product_ids })),
           items: cart.items.map((item) => ({
             product_id: item.product_id,
             quantity: item.quantity,
@@ -218,9 +230,12 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
         clearGuestCart();
       }
 
+      clearBuildCombos();
+      const emptyCart = { items: [], total: 0, count: 0 };
+      setCart(emptyCart);
       setPlacedOrder(order);
       setStep(4);
-      onCartUpdated?.({ items: [], total: 0, count: 0 });
+      onCartUpdated?.(emptyCart);
 
       // Celebration Confetti
       try {
@@ -393,7 +408,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                 ) : (
                   <>
                     <div className="checkout-items-table">
-                      {cart.items.map((item) => (
+                      {cartView.items.map((item) => (
                         <div key={item.id} className="checkout-item-row">
                           <img
                             src={item.image || '/products/belle_poster.jpeg'}
@@ -404,13 +419,16 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                             <h4 className="checkout-item-title font-royal">{item.product_name}</h4>
                             <span className="checkout-item-unit-price font-poetic">
                               ₹{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })} each
+                              {item.comboDiscounted && (
+                                <span className="combo-discount-badge">Combo 5% off</span>
+                              )}
                             </span>
                           </div>
 
                           <div className="checkout-item-qty-actions">
                             <button
                               type="button"
-                              onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)}
+                              onClick={() => handleUpdateQuantity(item.cartItemId || item.id, item.cartQuantity - 1)}
                               className="checkout-qty-btn"
                             >
                               -
@@ -418,7 +436,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                             <span className="checkout-qty-num">{item.quantity}</span>
                             <button
                               type="button"
-                              onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)}
+                              onClick={() => handleUpdateQuantity(item.cartItemId || item.id, item.cartQuantity + 1)}
                               className="checkout-qty-btn"
                             >
                               +
@@ -431,7 +449,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
 
                           <button
                             type="button"
-                            onClick={() => handleRemoveItem(item.id)}
+                            onClick={() => handleRemoveItem(item.cartItemId || item.id)}
                             className="checkout-item-del-btn"
                             title="Remove"
                           >
@@ -829,7 +847,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                     className="btn-gold checkout-place-order-btn font-royal"
                   >
                     <Sparkles size={16} />
-                    <span>{isSubmitting ? 'Securing Your Order...' : `Place Order (₹${cart?.total?.toLocaleString('en-IN')})`}</span>
+                    <span>{isSubmitting ? 'Securing Your Order...' : `Place Order (₹${cartView.total.toLocaleString('en-IN')})`}</span>
                   </button>
                 </div>
               </div>
@@ -842,7 +860,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
               <h3 className="summary-title font-royal">Order Summary</h3>
 
               <div className="summary-items-list">
-                {cart?.items?.map((item) => (
+                {cartView.items.map((item) => (
                   <div key={item.id} className="summary-item-line">
                     <span className="summary-item-name font-royal">
                       {item.quantity} × {item.product_name}
@@ -857,8 +875,16 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
               <div className="summary-calc-rows">
                 <div className="calc-row">
                   <span className="font-royal">Subtotal</span>
-                  <span className="font-royal">₹{(cart?.total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                  <span className="font-royal">₹{cartView.subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                 </div>
+                {cartView.discount > 0 && (
+                  <div className="calc-row checkout-combo-discount">
+                    <span className="font-royal">Build Your Combo (5%)</span>
+                    <span className="font-royal">
+                      −₹{cartView.discount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                )}
                 <div className="calc-row">
                   <span className="font-royal">Delivery</span>
                   <span className="calc-free font-royal">COMPLIMENTARY</span>
@@ -866,7 +892,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                 <div className="calc-row">
                   <span className="font-royal">GST (18% Included)</span>
                   <span className="font-royal">
-                    ₹{((cart?.total || 0) * 0.18 / 1.18).toFixed(2)}
+                    ₹{(cartView.total * 0.18 / 1.18).toFixed(2)}
                   </span>
                 </div>
 
@@ -875,7 +901,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                 <div className="calc-row calc-total-row">
                   <span className="calc-total-label font-royal">Total Amount</span>
                   <span className="calc-total-amount font-royal gold-gradient-text">
-                    ₹{(cart?.total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    ₹{cartView.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
               </div>

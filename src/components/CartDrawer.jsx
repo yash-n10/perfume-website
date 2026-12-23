@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, Sparkles } from 'lucide-react';
+import { getCartWithBuildCombos } from '../utils/comboManager';
 
 export default function CartDrawer({
   isOpen,
@@ -29,9 +30,12 @@ export default function CartDrawer({
 
   if (!isOpen) return null;
 
-  const items = cart?.items || [];
-  const total = cart?.total || 0;
-  const count = cart?.count || 0;
+  const cartView = getCartWithBuildCombos(cart);
+  const items = cartView.items;
+  const subtotal = cartView.subtotal || 0;
+  const discount = cartView.discount || 0;
+  const total = cartView.total || 0;
+  const count = cartView.count || 0;
 
   const handleCheckout = () => {
     onClose();
@@ -111,7 +115,7 @@ export default function CartDrawer({
                       <h4 className="cart-item-name font-royal">{item.product_name}</h4>
                       <button
                         type="button"
-                        onClick={() => onRemoveItem(item.id)}
+                        onClick={() => onRemoveItem(item.cartItemId || item.id)}
                         className="cart-item-remove-btn"
                         title="Remove fragrance"
                         disabled={isLoading}
@@ -122,6 +126,9 @@ export default function CartDrawer({
 
                     <div className="cart-item-price-unit font-poetic">
                       ₹{item.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      {item.comboDiscounted && (
+                        <span className="combo-discount-badge">Combo 5% off</span>
+                      )}
                     </div>
 
                     <div className="cart-item-bottom-row">
@@ -129,7 +136,7 @@ export default function CartDrawer({
                       <div className="cart-qty-control">
                         <button
                           type="button"
-                          onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
+                          onClick={() => onUpdateQuantity(item.cartItemId || item.id, item.cartQuantity - 1)}
                           disabled={isLoading}
                           className="cart-qty-btn"
                           aria-label="Decrease quantity"
@@ -139,7 +146,7 @@ export default function CartDrawer({
                         <span className="cart-qty-value">{item.quantity}</span>
                         <button
                           type="button"
-                          onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
+                          onClick={() => onUpdateQuantity(item.cartItemId || item.id, item.cartQuantity + 1)}
                           disabled={isLoading}
                           className="cart-qty-btn"
                           aria-label="Increase quantity"
@@ -166,9 +173,17 @@ export default function CartDrawer({
             <div className="cart-summary-row">
               <span className="cart-summary-label font-royal">Subtotal</span>
               <span className="cart-summary-value font-royal">
-                ₹{total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                ₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </span>
             </div>
+            {discount > 0 && (
+              <div className="cart-summary-row cart-combo-discount-row">
+                <span className="cart-summary-label font-royal">Build Your Combo (5%)</span>
+                <span className="cart-summary-value font-royal">
+                  −₹{discount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                </span>
+              </div>
+            )}
             <div className="cart-summary-row">
               <span className="cart-summary-label font-royal">Shipping</span>
               <span className="cart-summary-value cart-free-shipping font-royal">COMPLIMENTARY</span>

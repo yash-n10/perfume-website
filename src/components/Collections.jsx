@@ -1,14 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, ArrowUpRight, ShoppingBag, Check } from 'lucide-react';
+import { Sparkles, ArrowUpRight, ShoppingBag, Check, X, Tag } from 'lucide-react';
 import { api, getAccessToken } from '../api';
 import { addToGuestCart } from '../utils/cartManager';
 import { defaultProducts, devinoireProducts } from '../products';
+import {
+  addBuildCombo,
+  reconcileBuildCombos,
+  removeBuildCombo,
+} from '../utils/comboManager';
+
+const BUILD_COMBO_PRODUCTS = [...defaultProducts, ...devinoireProducts].filter(
+  (product) => !['combo', 'upcoming'].includes(product.category),
+);
 
 export default function Collections({ user, onRequireAuth, onCartUpdated, onOpenCart }) {
   const [activeCategory, setActiveCategory] = useState('all');
   const [backendProducts, setBackendProducts] = useState([]);
   const [addingId, setAddingId] = useState(null);
   const [justAddedId, setJustAddedId] = useState(null);
+  const [isComboBuilderOpen, setIsComboBuilderOpen] = useState(false);
+  const [comboSelectionIds, setComboSelectionIds] = useState(['', '']);
+  const [isAddingCombo, setIsAddingCombo] = useState(false);
 
   // Fetch backend products to get exact DB IDs
   useEffect(() => {
@@ -81,6 +93,58 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
     }
   };
 
+  const selectedComboProducts = comboSelectionIds.map(
+    (productId) => BUILD_COMBO_PRODUCTS.find((product) => String(product.id) === productId),
+  );
+  const selectedComboPrices = selectedComboProducts.map(
+    (product) => product ? getProductPrices(product).sellingPrice : 0,
+  );
+  const comboSubtotal = selectedComboPrices.reduce((sum, price) => sum + price, 0);
+  const comboTotal = selectedComboPrices.reduce(
+    (sum, price) => sum + Math.round(price * 0.95 * 100) / 100,
+    0,
+  );
+  const comboSavings = Math.round((comboSubtotal - comboTotal) * 100) / 100;
+
+  const handleAddBuiltCombo = async () => {
+    if (selectedComboProducts.some((product) => !product)) return;
+    setIsAddingCombo(true);
+    let savedCombo;
+    try {
+      const productIds = selectedComboProducts.map((product) => getProductId(product));
+      savedCombo = addBuildCombo(productIds);
+
+      let updatedCart;
+      if (getAccessToken()) {
+        updatedCart = await api.addComboToCart(productIds);
+      } else {
+        updatedCart = null;
+        selectedComboProducts.forEach((product, index) => {
+          const productId = productIds[index];
+          const { sellingPrice } = getProductPrices(product);
+          updatedCart = addToGuestCart({
+            id: productId,
+            product_id: productId,
+            name: product.name,
+            price: sellingPrice,
+            image: product.image,
+          }, 1);
+        });
+      }
+
+      reconcileBuildCombos(updatedCart);
+      onCartUpdated?.(updatedCart);
+      setIsComboBuilderOpen(false);
+      setComboSelectionIds(['', '']);
+      onOpenCart?.();
+    } catch (error) {
+      if (savedCombo) removeBuildCombo(savedCombo.id);
+      alert(error.message || 'Could not add your combo to the cart.');
+    } finally {
+      setIsAddingCombo(false);
+    }
+  };
+
   const visibleProducts = defaultProducts.filter((product) => product.slug !== 'mohera-luna');
   const filteredProducts = activeCategory === 'all'
     ? visibleProducts
@@ -140,6 +204,15 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
             </button>
           )}
         </div>
+
+        <button
+          type="button"
+          className="build-combo-trigger btn-gold font-royal"
+          onClick={() => setIsComboBuilderOpen(true)}
+        >
+          <Tag size={16} />
+          <span>Build Your Combo — Save 5% on Any 2</span>
+        </button>
 
         {/* Products Grid */}
         <div className={`products-grid ${activeCategory === 'all' ? 'all-fragrances-grid' : ''}`}>
@@ -263,6 +336,90 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
           })}
         </div>
       </section>
+
+      {isComboBuilderOpen && (
+        <div
+          className="build-combo-overlay"
+          onClick={() => !isAddingCombo && setIsComboBuilderOpen(false)}
+          role="presentation"
+        >
+          <div
+            className="build-combo-modal luxury-glass"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="build-combo-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="build-combo-close"
+              onClick={() => setIsComboBuilderOpen(false)}
+              disabled={isAddingCombo}
+              aria-label="Close combo builder"
+            >
+              <X size={20} />
+            </button>
+            <div className="section-eyebrow font-royal">
+              <Tag size={14} className="gold-icon" />
+              <span>Two fragrances, 5% off</span>
+            </div>
+            <h2 id="build-combo-title" className="build-combo-title font-royal">
+              Build Your Combo
+            </h2>
+            <p className="build-combo-copy font-poetic">
+              Choose any two fragrances. You can select the same fragrance twice.
+            </p>
+
+            <div className="build-combo-selectors">
+              {comboSelectionIds.map((selectedId, index) => (
+                <label key={index} className="build-combo-field font-royal">
+                  Fragrance {index + 1}
+                  <select
+                    value={selectedId}
+                    disabled={isAddingCombo}
+                    onChange={(event) => {
+                      const nextSelections = [...comboSelectionIds];
+                      nextSelections[index] = event.target.value;
+                      setComboSelectionIds(nextSelections);
+                    }}
+                  >
+                    <option value="">Choose a fragrance</option>
+                    {BUILD_COMBO_PRODUCTS.map((product) => {
+                      const { sellingPrice } = getProductPrices(product);
+                      return (
+                        <option key={product.id} value={product.id}>
+                          {product.name} — ₹{sellingPrice.toLocaleString('en-IN')}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </label>
+              ))}
+            </div>
+
+            {selectedComboProducts.every(Boolean) && (
+              <div className="build-combo-price font-royal">
+                <span>Regular price</span>
+                <span>₹{comboSubtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                <span className="build-combo-saving">Combo discount (5%)</span>
+                <span className="build-combo-saving">−₹{comboSavings.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                <strong>Combo total</strong>
+                <strong>₹{comboTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="btn-gold build-combo-add font-royal"
+              onClick={handleAddBuiltCombo}
+              disabled={isAddingCombo || selectedComboProducts.some((product) => !product)}
+            >
+              <ShoppingBag size={15} />
+              <span>{isAddingCombo ? 'Adding Combo...' : 'Add Combo to Bag'}</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Devinoire Fragrance House Section */}
       <section className="devinoire-section" aria-labelledby="devinoire-title">

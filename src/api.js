@@ -137,6 +137,11 @@ export const api = {
         body: { product_id: productId, quantity },
         authenticated: true,
     }),
+    addComboToCart: (productIds) => request('/api/cart/combo', {
+        method: 'POST',
+        body: { product_ids: productIds },
+        authenticated: true,
+    }),
     updateCartItem: (itemId, quantity) => request(`/api/cart/${itemId}`, {
         method: 'PATCH',
         body: { quantity },
