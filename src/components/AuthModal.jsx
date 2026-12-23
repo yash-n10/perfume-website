@@ -96,7 +96,10 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
       setIsEmailVerified(false);
       setOtpInput('');
       setResendTimer(60);
-      setStatusMessage({ type: 'success', text: 'Verification code sent to your email.' });
+      setStatusMessage({
+        type: 'success',
+        text: 'Verification code sent. Check your inbox and spam/junk folder.',
+      });
     } catch (error) {
       setStatusMessage({ type: 'error', text: error.message });
     } finally {
