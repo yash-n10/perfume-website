@@ -4804,6 +4804,39 @@
   color: var(--gold-400);
 }
 
+.checkout-terms-acceptance {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(180, 140, 32, 0.28);
+  border-radius: 12px;
+  background: rgba(255, 252, 245, 0.95);
+}
+
+.checkout-terms-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.checkout-terms-checkbox input {
+  margin-top: 4px;
+  accent-color: var(--gold-500);
+}
+
+.checkout-terms-link {
+  align-self: flex-start;
+  margin-left: 26px;
+  color: var(--gold-500);
+  font-size: 0.86rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .payment-option-card {
   display: flex;
   align-items: flex-start;

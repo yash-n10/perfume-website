@@ -43,6 +43,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
   const [selectedAddressId, setSelectedAddressId] = useState(null);
   const [paymentMode, setPaymentMode] = useState('WhatsApp Payment');
   const [deliveryMethod, setDeliveryMethod] = useState('standard');
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [placedOrder, setPlacedOrder] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -73,7 +74,13 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
   const checkoutDeliveryMethod = sameDayDeliveryAvailable && deliveryMethod === 'same_day'
     ? 'same_day'
     : 'standard';
-  const deliveryCharge = checkoutDeliveryMethod === 'same_day' ? 100 : 60;
+  const hasCartItems = Boolean(cart?.items?.length);
+  const deliveryMethodLabel = checkoutDeliveryMethod === 'same_day'
+    ? 'Same-Day Delivery'
+    : 'Standard Delivery';
+  const deliveryCharge = hasCartItems
+    ? (checkoutDeliveryMethod === 'same_day' ? 100 : 60)
+    : 0;
   const checkoutTotal = Math.round((cartView.total + deliveryCharge + Number.EPSILON) * 100) / 100;
 
   // Load cart and addresses on mount or when user changes
@@ -210,6 +217,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
         const payload = {
           payment_mode: paymentMode,
           delivery_method: checkoutDeliveryMethod,
+          terms_accepted: termsAccepted,
           combos: cartView.combos.map(({ product_ids }) => ({ product_ids })),
         };
         if (selectedAddressId) {
@@ -247,6 +255,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
           pincode: newAddress.pincode.trim(),
           payment_mode: paymentMode,
           delivery_method: checkoutDeliveryMethod,
+          terms_accepted: termsAccepted,
           combos: cartView.combos.map(({ product_ids }) => ({ product_ids })),
           items: cart.items.map((item) => ({
             product_id: item.product_id,
@@ -909,6 +918,25 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                   )}
                 </div>
 
+                <div className="checkout-terms-acceptance">
+                  <label className="checkout-terms-checkbox font-poetic">
+                    <input
+                      type="checkbox"
+                      checked={termsAccepted}
+                      onChange={(event) => setTermsAccepted(event.target.checked)}
+                    />
+                    <span>I have read and agree to MOHERA Fragrances Terms &amp; Conditions.</span>
+                  </label>
+                  <a
+                    href="/terms-and-conditions.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="checkout-terms-link font-royal"
+                  >
+                    Read Terms &amp; Conditions (PDF)
+                  </a>
+                </div>
+
                 <div className="checkout-step-actions">
                   <button
                     type="button"
@@ -921,7 +949,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                   <button
                     type="button"
                     onClick={handlePlaceOrder}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || !termsAccepted}
                     className="btn-gold checkout-place-order-btn font-royal"
                   >
                     <Sparkles size={16} />
@@ -965,9 +993,13 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                 )}
                 <div className="calc-row">
                   <span className="font-royal">
-                    {checkoutDeliveryMethod === 'same_day' ? 'Same-Day Delivery' : 'Standard Delivery'}
+                    {hasCartItems ? deliveryMethodLabel : 'Delivery'}
                   </span>
-                  <span className="font-royal">₹{deliveryCharge.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                  <span className="font-royal">
+                    {hasCartItems
+                      ? `₹${deliveryCharge.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
+                      : '—'}
+                  </span>
                 </div>
                 <div className="calc-row">
                   <span className="font-royal">GST (18% Included)</span>
