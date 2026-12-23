@@ -12,6 +12,7 @@ export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState('');
+  const [emailNotificationFailed, setEmailNotificationFailed] = useState(false);
 
   // Listen for prefilled enquiry from fragrance cards
   useEffect(() => {
@@ -32,12 +33,15 @@ export default function Contact() {
 
     setIsSubmitting(true);
     setSubmissionError('');
+    setEmailNotificationFailed(false);
     try {
-      await api.createEnquiry(formData);
+      const response = await api.createEnquiry(formData);
+      setEmailNotificationFailed(response.email_sent === false);
       setSubmitted(true);
       setTimeout(() => {
         setFormData({ name: '', email: '', phone: '', enquiry: '' });
         setSubmitted(false);
+        setEmailNotificationFailed(false);
       }, 5000);
     } catch (error) {
       setSubmissionError(error.message);
@@ -138,6 +142,12 @@ export default function Contact() {
               <p className="font-poetic">
                 Thank you, <strong>{formData.name || 'valued customer'}</strong>. We have received your enquiry and will contact you via email or phone within 24 hours.
               </p>
+              {emailNotificationFailed && (
+                <p className="font-poetic" role="alert">
+                  Your enquiry was saved, but we could not email our team. You can also reach us at{' '}
+                  <a href="mailto:info@mohera.in">info@mohera.in</a>.
+                </p>
+              )}
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="contact-form">
