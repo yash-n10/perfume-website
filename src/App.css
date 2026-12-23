@@ -24,6 +24,17 @@
   z-index: 1;
 }
 
+select option {
+  color: #1b1915;
+  background-color: #fffdf7;
+}
+
+select option:checked,
+select option:hover {
+  color: #ffffff;
+  background-color: #72540e;
+}
+
 .gold-particle {
   position: absolute;
   background: radial-gradient(circle, #f5e298 0%, #d4af37 60%, rgba(212, 175, 55, 0) 100%);
@@ -912,6 +923,7 @@
   border-radius: 8px;
   color: #f5f0e5;
   background: #1b1915;
+  color-scheme: dark;
   font: inherit;
   letter-spacing: normal;
   text-transform: none;
