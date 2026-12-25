@@ -854,19 +854,21 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--gold-600), var(--gold-800));
-  border: 1px solid var(--gold-700);
+  color: #302400;
+  background: #f7e5a2;
+  border: 1px solid #b98d21;
   border-radius: 8px;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(180, 140, 32, 0.25);
   transition: all 0.25s ease;
+  white-space: nowrap;
 }
 
 .admin-add-product-toggle-btn:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(180, 140, 32, 0.35);
-  background: linear-gradient(135deg, var(--gold-500), var(--gold-700));
+  color: #201700;
+  background: #f0d778;
 }
 
 /* ========================================================================== */
