@@ -6051,11 +6051,19 @@ select option:hover {
    INTERACTIVE PAYMENT PAGE & VIRTUAL CARD STYLES
    ========================================================================== */
 .payment-option-wrapper {
-  background: rgba(22, 15, 23, 0.7);
-  border: 1.5px solid rgba(212, 175, 55, 0.16);
+  background: #fffdf7;
+  border: 1.5px solid rgba(212, 175, 55, 0.3);
   border-radius: 12px;
   overflow: hidden;
   transition: var(--transition-smooth);
+}
+
+.payment-option-wrapper .payment-title {
+  color: #21180f;
+}
+
+.payment-option-wrapper .payment-desc {
+  color: #72685b;
 }
 
 .payment-option-wrapper.selected {

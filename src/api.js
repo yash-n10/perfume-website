@@ -17,6 +17,20 @@ export function clearAccessToken() {
     localStorage.removeItem(AUTH_TOKEN_KEY);
 }
 
+async function readResponse(response) {
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        const detail = data?.detail;
+        const message = Array.isArray(detail)
+            ? detail.map((item) => item.msg).join(' ')
+            : detail || `The request could not be completed (${response.status}).`;
+        throw new Error(message);
+    }
+
+    return data;
+}
+
 async function request(path, { method = 'GET', body, authenticated = false } = {}) {
     const headers = { 'Content-Type': 'application/json' };
     const token = authenticated ? getAccessToken() : null;
@@ -30,17 +44,18 @@ async function request(path, { method = 'GET', body, authenticated = false } = {
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
     });
-    const data = await response.json().catch(() => null);
+    return readResponse(response);
+}
 
-    if (!response.ok) {
-        const detail = data?.detail;
-        const message = Array.isArray(detail)
-            ? detail.map((item) => item.msg).join(' ')
-            : detail || 'The request could not be completed.';
-        throw new Error(message);
-    }
-
-    return data;
+function requestWithToken(path, token, { method = 'GET', body } = {}) {
+    return fetch(`${API_BASE_URL}${path}`, {
+        method,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+    }).then(readResponse);
 }
 
 export const api = {
@@ -58,21 +73,17 @@ export const api = {
     adminLogin: (credentials) => request('/api/admin/login', { method: 'POST', body: credentials }),
     getAdminUsers: (token, params = {}) => {
         const query = new URLSearchParams(params).toString();
-        const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
-        return fetch(`${API_BASE_URL}/api/admin/users${query ? `?${query}` : ''}`, { headers }).then(r => r.json());
+        return requestWithToken(`/api/admin/users${query ? `?${query}` : ''}`, token);
     },
     getAdminEnquiryReport: (token, params = {}) => {
         const query = new URLSearchParams(params).toString();
-        const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
-        return fetch(`${API_BASE_URL}/api/admin/enquiries/report${query ? `?${query}` : ''}`, { headers }).then(r => r.json());
+        return requestWithToken(`/api/admin/enquiries/report${query ? `?${query}` : ''}`, token);
     },
     updateAdminEnquiryStatus: (token, enquiryId, status) => {
-        const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
-        return fetch(`${API_BASE_URL}/api/admin/enquiries/${enquiryId}/status`, {
+        return requestWithToken(`/api/admin/enquiries/${enquiryId}/status`, token, {
             method: 'PATCH',
-            headers,
-            body: JSON.stringify({ status }),
-        }).then(r => r.json());
+            body: { status },
+        });
     },
 
     // Products APIs
@@ -81,53 +92,37 @@ export const api = {
         return request(`/api/products${query}`);
     },
     createProduct: (token, payload) => {
-        const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
-        return fetch(`${API_BASE_URL}/api/products`, {
+        return requestWithToken('/api/products', token, {
             method: 'POST',
-            headers,
-            body: JSON.stringify(payload),
-        }).then(r => r.json());
+            body: payload,
+        });
     },
     updateProduct: (token, productId, payload) => {
-        const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
-        return fetch(`${API_BASE_URL}/api/products/${productId}`, {
+        return requestWithToken(`/api/products/${productId}`, token, {
             method: 'PATCH',
-            headers,
-            body: JSON.stringify(payload),
-        }).then(r => r.json());
+            body: payload,
+        });
     },
     deleteProduct: (token, productId) => {
-        const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
-        return fetch(`${API_BASE_URL}/api/products/${productId}`, {
+        return requestWithToken(`/api/products/${productId}`, token, {
             method: 'DELETE',
-            headers,
-        }).then(r => r.status === 204 ? true : r.json());
+        }).then(() => true);
     },
 
     // Orders APIs
     createOrder: (payload) => request('/api/orders', { method: 'POST', body: payload }),
     listOrders: (token, params = {}) => {
         const query = new URLSearchParams(params).toString();
-        const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
-        return fetch(`${API_BASE_URL}/api/orders${query ? `?${query}` : ''}`, { headers }).then(r => r.json());
+        return requestWithToken(`/api/orders${query ? `?${query}` : ''}`, token);
     },
     updateOrderStatus: (token, orderId, payload) => {
-        const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
-        return fetch(`${API_BASE_URL}/api/orders/${orderId}/status`, {
+        return requestWithToken(`/api/orders/${orderId}/status`, token, {
             method: 'PATCH',
-            headers,
-            body: JSON.stringify(payload),
-        }).then(async response => {
-            const data = await response.json().catch(() => ({}));
-            if (!response.ok) {
-                throw new Error(data.detail || `Request failed (${response.status})`);
-            }
-            return data;
+            body: payload,
         });
     },
     getOrder: (token, orderId) => {
-        const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
-        return fetch(`${API_BASE_URL}/api/orders/${orderId}`, { headers }).then(r => r.json());
+        return requestWithToken(`/api/orders/${orderId}`, token);
     },
 
     // Cart APIs
