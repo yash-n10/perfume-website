@@ -199,6 +199,11 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
       return;
     }
 
+    if (!termsAccepted) {
+      setErrorMessage('Please accept the Terms & Conditions before placing your order.');
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMessage(null);
 
@@ -949,7 +954,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                   <button
                     type="button"
                     onClick={handlePlaceOrder}
-                    disabled={isSubmitting || !termsAccepted}
+                    disabled={isSubmitting}
                     className="btn-gold checkout-place-order-btn font-royal"
                   >
                     <Sparkles size={16} />
