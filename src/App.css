@@ -4955,6 +4955,17 @@ select option:hover {
   font-size: 0.85rem;
 }
 
+.checkout-place-order-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.checkout-place-order-btn:disabled::before {
+  display: none;
+}
+
 /* Sidebar */
 .checkout-summary-card {
   padding: 28px 24px;

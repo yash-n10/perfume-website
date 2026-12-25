@@ -927,6 +927,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                   <label className="checkout-terms-checkbox font-poetic">
                     <input
                       type="checkbox"
+                      required
                       checked={termsAccepted}
                       onChange={(event) => setTermsAccepted(event.target.checked)}
                     />
@@ -954,7 +955,7 @@ export default function CheckoutPage({ user, onRequireAuth, onCartUpdated, initi
                   <button
                     type="button"
                     onClick={handlePlaceOrder}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || !termsAccepted}
                     className="btn-gold checkout-place-order-btn font-royal"
                   >
                     <Sparkles size={16} />

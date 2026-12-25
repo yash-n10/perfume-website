@@ -1676,13 +1676,15 @@
 }
 
 .btn-order-action.btn-pdf {
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--gold-600), var(--gold-800));
-  border: 1px solid var(--gold-700);
+  color: #302400;
+  background: #f7e5a2;
+  border: 1px solid #b98d21;
+  white-space: nowrap;
 }
 
 .btn-order-action.btn-pdf:hover {
-  background: linear-gradient(135deg, var(--gold-500), var(--gold-700));
+  color: #201700;
+  background: #f0d778;
   box-shadow: 0 2px 8px rgba(180, 140, 32, 0.25);
 }
 
