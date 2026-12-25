@@ -462,25 +462,26 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
 
         <div className="devinoire-products-grid">
           {filteredDevinoireProducts.map((p) => {
-            const isAdding = addingId === `devinoire-${p.name}`;
-            const isJustAdded = justAddedId === `devinoire-${p.name}`;
+            const isAdding = addingId === (p.id || p.name);
+            const isJustAdded = justAddedId === (p.id || p.name);
             const { price, sellingPrice } = getProductPrices(p);
 
             return (
-              <article key={p.name} className="devinoire-product-card">
+              <article key={p.name} className="product-card luxury-glass">
                 <button
                   type="button"
-                  className="devinoire-img-wrap devinoire-image-link"
+                  className="product-img-wrapper product-image-link"
                   onClick={() => { window.location.hash = `#/product/${p.slug}`; }}
                   aria-label={`View ${p.name} details`}
                 >
                   <img
-                    src={`/products/devinoire/${p.shortName.toLowerCase()}.jpeg`}
-                    alt={`Devinoire ${p.name} perfume`}
-                    className="devinoire-product-image"
+                    src={p.image}
+                    alt={`${p.name} fragrance artwork`}
+                    className="product-img"
                     loading="lazy"
                   />
-                  <div className="devinoire-price-tag font-royal">
+                  <div className="product-tag font-royal">{p.collection}</div>
+                  <div className="product-price-badge font-royal">
                     {price > sellingPrice && (
                       <del className="product-original-price">
                         ₹{price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
@@ -492,37 +493,73 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
                   </div>
                 </button>
 
-                <div className="devinoire-card-body">
-                  <button
-                    type="button"
-                    className="devinoire-name-link"
-                    onClick={() => { window.location.hash = `#/product/${p.slug}`; }}
-                  >
-                    <h3 className="devinoire-product-name font-royal">{p.name.replace('Devinoire ', '')}</h3>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleAddToCart({
-                      id: p.id,
-                      name: p.name,
-                      price: sellingPrice,
-                      image: `/products/devinoire/${p.shortName || p.name.toLowerCase().replace('devinoire ', '')}.jpeg`
-                    })}
-                    disabled={isAdding}
-                    className={`btn-gold devinoire-add-btn font-royal ${isJustAdded ? 'just-added' : ''}`}
-                  >
-                    {isJustAdded ? (
-                      <>
-                        <Check size={13} />
-                        <span>Added</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag size={13} />
-                        <span>{isAdding ? 'Adding...' : 'Add to Bag'}</span>
-                      </>
-                    )}
-                  </button>
+                <div className="product-info">
+                  <div className="product-title-row">
+                    <button
+                      type="button"
+                      className="product-name-link"
+                      onClick={() => { window.location.hash = `#/product/${p.slug}`; }}
+                    >
+                      <h3 className="product-name font-royal gold-gradient-text">{p.name}</h3>
+                    </button>
+                  </div>
+                  <p className="product-punchline font-poetic">{p.punchline}</p>
+                  <p className="product-description">{p.description}</p>
+                  <p className="devinoire-note-preview">
+                    <strong>Fragrance notes:</strong>{' '}
+                    {p.fragranceNotes.map(({ name }) => name).join(' · ')}
+                  </p>
+
+                  <div className="product-footer">
+                    <span className="product-status-pill font-royal">
+                      {p.status || 'Available Now'}
+                    </span>
+                    <div className="product-actions-group">
+                      <button
+                        type="button"
+                        onClick={() => { window.location.hash = `#/product/${p.slug}`; }}
+                        className="product-details-link font-royal"
+                      >
+                        View Details
+                        <ArrowUpRight size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleAddToCart(p)}
+                        disabled={isAdding}
+                        className={`btn-gold product-add-cart-btn font-royal ${isJustAdded ? 'just-added' : ''}`}
+                        title="Add to shopping bag"
+                      >
+                        {isJustAdded ? (
+                          <>
+                            <Check size={14} />
+                            <span>Added</span>
+                          </>
+                        ) : (
+                          <>
+                            <ShoppingBag size={14} />
+                            <span>{isAdding ? 'Adding...' : 'Add to Bag'}</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          window.dispatchEvent(
+                            new CustomEvent('mohera-prefill-enquiry', {
+                              detail: { productName: p.name },
+                            }),
+                          );
+                          const enquirySection = document.getElementById('enquiry-section');
+                          if (enquirySection) enquirySection.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                        className="product-enquire-link font-royal"
+                      >
+                        <span>Enquire</span>
+                        <ArrowUpRight size={13} />
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </article>
             );

@@ -139,7 +139,7 @@ export default function ProductPage({ product, onCartUpdated, onOpenCart }) {
         </div>
 
         <div className="product-detail-content">
-          <p className="product-detail-eyebrow font-royal">MOHERA Fragrance House</p>
+          <p className="product-detail-eyebrow font-royal">{product.brand || 'MOHERA'} Fragrance House</p>
           <h1 className="product-detail-name font-royal gold-gradient-text">
             {isComboProduct ? 'Mohera Discovery Combo' : product.name}
             {isComboProduct && <span className="product-detail-format">4 × 8 ml discovery set</span>}

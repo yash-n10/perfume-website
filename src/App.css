@@ -990,9 +990,7 @@ select option:hover {
 }
 
 .product-image-link,
-.devinoire-image-link,
-.product-name-link,
-.devinoire-name-link {
+.product-name-link {
   appearance: none;
   border: 0;
   background: none;
@@ -1161,41 +1159,22 @@ select option:hover {
 
 .devinoire-products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 380px));
+  justify-content: center;
+  gap: 32px;
   width: 100%;
 }
 
-.devinoire-product-card {
-  overflow: hidden;
-  border: 1px solid rgba(212, 175, 55, 0.25);
-  border-radius: 8px;
-  background: #160f17;
-  transition: var(--transition-smooth);
+.devinoire-note-preview {
+  margin: -8px 0 20px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
 }
 
-.devinoire-product-card:hover {
-  border-color: var(--gold-500);
-  transform: translateY(-4px);
-  box-shadow: 0 16px 40px rgba(180, 140, 32, 0.2), var(--gold-glow);
-}
-
-.devinoire-product-image {
-  display: block;
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  object-fit: contain;
-  background: #160f17;
-}
-
-.devinoire-product-name {
-  margin: 0;
-  padding: 12px 16px;
-  color: var(--gold-300);
-  font-size: 0.9rem;
-  letter-spacing: 0.12em;
-  text-align: center;
-  text-transform: uppercase;
+.devinoire-note-preview strong {
+  color: var(--gold-400);
+  font-weight: 600;
 }
 
 .product-page {
