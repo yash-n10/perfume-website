@@ -27,7 +27,6 @@ export default function BottleShowcase() {
 
   return (
     <div className="bottle-showcase-container">
-      <div className="bottle-ambient-glow"></div>
       <div className="bottle-card-simple luxury-glass">
         <div className="bottle-img-wrapper">
           <button
@@ -54,7 +53,6 @@ export default function BottleShowcase() {
           >
             <ChevronRight size={20} />
           </button>
-          <div className="bottle-sheen-overlay"></div>
         </div>
         <div className="bottle-slideshow-controls" role="group" aria-label="Collection posters">
           {posters.map((poster, index) => (

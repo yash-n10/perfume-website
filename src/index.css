@@ -1,48 +1,48 @@
 /* ==========================================================================
-   MOHERA HAUTE PARFUMERIE - LUXURY DESIGN SYSTEM
-   Palette: Ivory White & 24K Gold — Refined Luxury
-   Typography: Cinzel, Cormorant Garamond, Montserrat
+   MOHERA HAUTE PARFUMERIE - EDITORIAL DESIGN SYSTEM
+   Palette: Warm Alabaster, Deep Espresso & Muted Antique Brass
+   Typography: Cormorant Garamond, Montserrat, Cinzel (accent)
    ========================================================================== */
 
 :root {
-  /* Light / Ivory Palette */
-  --bg-dark-0: #faf8f4;
-  --bg-dark-1: #f5f1eb;
-  --bg-dark-2: #ede8de;
-  --bg-dark-3: #e4ddcf;
-  --bg-card: rgba(255, 252, 246, 0.82);
-  --bg-card-hover: rgba(255, 250, 240, 0.95);
+  /* Alabaster / Paper Palette */
+  --bg-dark-0: #f9f7f3;
+  --bg-dark-1: #f3efe7;
+  --bg-dark-2: #ebe5d9;
+  --bg-dark-3: #e0d8c8;
+  --bg-card: #ffffff;
+  --bg-card-hover: #fdfcf9;
 
-  /* Gold Accents */
-  --gold-300: #8a6010;
-  --gold-400: #b58d20;
-  --gold-500: #d4af37;
-  --gold-600: #c9a227;
-  --gold-700: #a07818;
-  --gold-dim: rgba(212, 175, 55, 0.12);
-  --gold-border: rgba(180, 140, 32, 0.28);
-  --gold-border-bright: rgba(180, 140, 32, 0.65);
-  --gold-glow: 0 0 25px rgba(212, 175, 55, 0.2);
-  --gold-glow-intense: 0 0 45px rgba(212, 175, 55, 0.35);
+  /* Muted Antique Brass Accents */
+  --gold-300: #6b4e16;
+  --gold-400: #8a6621;
+  --gold-500: #9e782b;
+  --gold-600: #8a6621;
+  --gold-700: #5c4210;
+  --gold-dim: rgba(138, 102, 33, 0.08);
+  --gold-border: rgba(24, 21, 18, 0.12);
+  --gold-border-bright: rgba(138, 102, 33, 0.45);
+  --gold-glow: 0 4px 16px rgba(24, 21, 18, 0.06);
+  --gold-glow-intense: 0 8px 28px rgba(24, 21, 18, 0.09);
 
   /* Text */
-  --text-main: #1a1208;
-  --text-muted: #6b5c3e;
-  --text-gold: #8a6010;
-  --text-light: #2c1e08;
+  --text-main: #181512;
+  --text-muted: #5e5448;
+  --text-gold: #735518;
+  --text-light: #2b241d;
 
-  /* Gradients */
-  --gradient-gold: linear-gradient(135deg, #d4af37 0%, #9e7415 45%, #c9a227 80%, #e8c86a 100%);
-  --gradient-gold-subtle: linear-gradient(135deg, rgba(212, 175, 55, 0.18) 0%, rgba(212, 175, 55, 0.07) 100%);
-  --gradient-radial-dark: radial-gradient(circle at 50% 30%, rgba(212, 175, 55, 0.1) 0%, rgba(250, 248, 244, 0.95) 70%);
+  /* Subtle Surfaces (no neon gradients) */
+  --gradient-gold: #181512;
+  --gradient-gold-subtle: rgba(138, 102, 33, 0.06);
+  --gradient-radial-dark: #f9f7f3;
 
   /* Fonts */
-  --font-serif-royal: 'Cinzel', serif;
+  --font-serif-royal: 'Cormorant Garamond', Georgia, serif;
   --font-serif-poetic: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Transitions */
-  --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-smooth: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *, *::before, *::after {
@@ -67,178 +67,105 @@ body {
   max-width: 100vw;
   overflow-x: hidden;
   min-height: 100vh;
-  line-height: 1.6;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   touch-action: manipulation;
-  background-image:
-    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.09) 0%, transparent 50%),
-    radial-gradient(circle at 85% 60%, rgba(212, 175, 55, 0.05) 0%, transparent 40%),
-    radial-gradient(circle at 15% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 40%);
-  background-attachment: fixed;
 }
 
-/* Custom Luxury Scrollbar */
+/* Sober Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f0ebe0;
+  background: var(--bg-dark-1);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--gold-600);
+  background: rgba(24, 21, 18, 0.22);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--gold-500);
+  background: rgba(24, 21, 18, 0.38);
 }
 
 /* Typography Utilities */
 .font-royal {
   font-family: var(--font-serif-royal);
-  letter-spacing: 0.15em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  font-weight: 500;
 }
 
 .font-poetic {
   font-family: var(--font-serif-poetic);
   font-style: italic;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
 .gold-gradient-text {
-  background: var(--gradient-gold);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--gold-300);
   display: inline-block;
 }
 
 .gold-shimmer-text {
-  background: linear-gradient(
-    90deg,
-    #8a6010 0%,
-    #d4af37 25%,
-    #9e7415 50%,
-    #d4af37 75%,
-    #8a6010 100%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: shine 6s linear infinite;
+  color: var(--text-main);
 }
 
-@keyframes shine {
-  to {
-    background-position: 200% center;
-  }
-}
-
-/* Luxury Glow Card */
+/* Editorial Card Surface */
 .luxury-glass {
   background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--gold-border);
-  box-shadow: 0 8px 32px rgba(180, 140, 32, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(24, 21, 18, 0.04);
+  border-radius: 4px;
   position: relative;
   overflow: hidden;
   transition: var(--transition-smooth);
 }
 
 .luxury-glass:hover {
-  border-color: var(--gold-border-bright);
-  box-shadow: 0 16px 50px rgba(180, 140, 32, 0.2), var(--gold-glow);
-}
-
-/* Ambient Particles Keyframe */
-@keyframes floatParticle {
-  0% {
-    transform: translateY(0) translateX(0) scale(1);
-    opacity: 0.15;
-  }
-  50% {
-    transform: translateY(-40px) translateX(20px) scale(1.3);
-    opacity: 0.55;
-  }
-  100% {
-    transform: translateY(-80px) translateX(-10px) scale(0.9);
-    opacity: 0;
-  }
-}
-
-@keyframes pulseGoldGlow {
-  0%, 100% {
-    opacity: 0.25;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.5;
-    transform: scale(1.08);
-  }
+  border-color: rgba(24, 21, 18, 0.24);
+  box-shadow: 0 8px 24px rgba(24, 21, 18, 0.07);
 }
 
 /* Button & Interactive */
 .btn-gold {
   position: relative;
-  background: var(--gradient-gold);
-  color: #fff;
-  font-family: var(--font-serif-royal);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+  background: #181512;
+  color: #f9f7f3;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  padding: 14px 34px;
-  border-radius: 4px;
-  border: none;
+  padding: 14px 30px;
+  border-radius: 2px;
+  border: 1px solid #181512;
   cursor: pointer;
-  overflow: hidden;
   transition: var(--transition-smooth);
-  box-shadow: 0 4px 20px rgba(180, 140, 32, 0.35);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
 }
 
-.btn-gold::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.5),
-    transparent
-  );
-  transition: all 0.6s ease;
-}
-
 .btn-gold:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(180, 140, 32, 0.5);
-}
-
-.btn-gold:hover::before {
-  left: 100%;
+  background: #2f2923;
+  border-color: #2f2923;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(24, 21, 18, 0.14);
 }
 
 .btn-outline-gold {
   background: transparent;
-  color: var(--gold-400);
-  border: 1.5px solid var(--gold-border-bright);
-  font-family: var(--font-serif-royal);
-  font-size: 0.8rem;
-  letter-spacing: 0.18em;
+  color: var(--text-main);
+  border: 1px solid rgba(24, 21, 18, 0.28);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  padding: 12px 28px;
-  border-radius: 4px;
+  padding: 13px 26px;
+  border-radius: 2px;
   cursor: pointer;
   transition: var(--transition-smooth);
   display: inline-flex;
@@ -248,8 +175,7 @@ body {
 }
 
 .btn-outline-gold:hover {
-  background: var(--gold-dim);
-  border-color: var(--gold-500);
-  color: var(--gold-300);
-  box-shadow: var(--gold-glow);
+  background: rgba(24, 21, 18, 0.04);
+  border-color: #181512;
+  color: #181512;
 }

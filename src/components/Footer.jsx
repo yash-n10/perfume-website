@@ -8,7 +8,7 @@ export default function Footer() {
       <div className="footer-simple-content">
         <div className="footer-brand-inline">
           <img src={logo} alt="MOHERA" className="footer-logo-small" />
-          <span className="footer-brand-title font-royal gold-shimmer-text">MOHERA</span>
+          <span className="footer-brand-title font-royal">MOHERA</span>
         </div>
         <p className="footer-punchline font-poetic">
           Your Signature. Your Story.

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 // Set your Google Form URL here
 const GOOGLE_FORM_URL = "https://forms.google.com";
@@ -13,16 +13,12 @@ export default function Hero() {
   return (
     <section className="hero-section hero-simple">
       <div className="hero-content">
-        {/* Luxury Live Status Badge */}
+        {/* Editorial House Eyebrow */}
         <div className="hero-status-container">
           <div className="luxury-live-badge">
-            <span className="live-jewel">
-              <span className="live-jewel-pulse"></span>
-              <span className="live-jewel-core"></span>
-            </span>
-            <span className="live-badge-label font-royal">LIVE NOW</span>
+            <span className="live-badge-label">Haute Parfumerie</span>
             <span className="live-badge-divider"></span>
-            <span className="live-badge-tag">FIRST EDITION</span>
+            <span className="live-badge-tag">First Edition</span>
           </div>
         </div>
 

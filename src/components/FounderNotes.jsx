@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Sparkles,
-  Heart,
   ZoomIn,
   X,
   ExternalLink,
@@ -134,11 +132,6 @@ export default function FounderNotes() {
               className={`founder-tab-btn font-royal ${currentSlide === idx ? 'active' : ''}`}
               onClick={() => goToSlide(idx)}
             >
-              {idx === 0 ? (
-                <Heart size={13} className={currentSlide === idx ? 'fill-gold gold-icon' : ''} />
-              ) : (
-                <Sparkles size={13} className={currentSlide === idx ? 'fill-gold gold-icon' : ''} />
-              )}
               <span>{slide.tabLabel}</span>
             </button>
           ))}
@@ -153,7 +146,6 @@ export default function FounderNotes() {
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
-        <div className="open-letter-ambient-glow" aria-hidden="true"></div>
 
         {/* Floating Arrows */}
         <button
@@ -178,7 +170,6 @@ export default function FounderNotes() {
           <div className="open-letter-frame-container">
             <div className="open-letter-frame">
               <div className="open-letter-badge font-royal">
-                <Sparkles size={12} />
                 <span>{active.badgeText}</span>
               </div>
 
@@ -345,7 +336,6 @@ export default function FounderNotes() {
           >
             <div className="lightbox-header">
               <div className="lightbox-title font-royal">
-                <Sparkles size={16} className="gold-icon" />
                 <span>{lightboxItem.lightboxTitle}</span>
               </div>
               <div className="lightbox-actions">

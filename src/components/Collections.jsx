@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, ArrowUpRight, ShoppingBag, Check, X, Tag } from 'lucide-react';
+import { ArrowUpRight, ShoppingBag, Check, X, Tag } from 'lucide-react';
 import { api, getAccessToken } from '../api';
 import { addToGuestCart } from '../utils/cartManager';
 import { defaultProducts, devinoireProducts } from '../products';
@@ -158,8 +158,7 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
       <section id="collections-section" className="collections-section">
         <div className="section-header">
           <div className="section-eyebrow font-royal">
-            <Sparkles size={14} className="gold-icon" />
-            <span>Premium Fragrances | Eau de Parfum | For Him & Her</span>
+            <span>Premium Fragrances · Eau de Parfum · For Him & Her</span>
           </div>
           <h2 className="section-title font-royal">
             Explore Our <span className="gold-gradient-text">Collection</span>
@@ -425,8 +424,7 @@ export default function Collections({ user, onRequireAuth, onCartUpdated, onOpen
       <section className="devinoire-section" aria-labelledby="devinoire-title">
         <div className="section-header">
           <div className="section-eyebrow font-royal">
-            <Sparkles size={14} className="gold-icon" />
-            <span>A new fragrance house</span>
+            <span>A New Fragrance House</span>
           </div>
           <h2 id="devinoire-title" className="section-title font-royal">
             <span className="gold-gradient-text">Devinoire</span> Collection

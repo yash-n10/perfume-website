@@ -1,15 +1,12 @@
 import React from 'react';
-import { Sparkles, Compass, Feather } from 'lucide-react';
+import { Compass, Feather } from 'lucide-react';
 
 export default function BrandPhilosophy() {
   return (
     <section className="philosophy-section">
       <div className="philosophy-card-container luxury-glass">
-        <div className="philosophy-glow" aria-hidden="true"></div>
-
         <div className="section-header">
           <div className="section-eyebrow font-royal">
-            <Sparkles size={14} className="gold-icon" />
             <span>The MOHERA Expression</span>
           </div>
           <h2 className="section-title font-royal">

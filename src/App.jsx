@@ -36,7 +36,6 @@ export default function App() {
   };
 
   const [routeInfo, setRouteInfo] = useState(getNormalizedPath);
-  const [particles, setParticles] = useState([]);
 
   // Auth, Cart, and Drawer States
   const [user, setUser] = useState(null);
@@ -58,19 +57,6 @@ export default function App() {
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('hashchange', handlePopState);
     };
-  }, []);
-
-  // Gold ambient particles
-  useEffect(() => {
-    const generated = Array.from({ length: 18 }).map((_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      top: Math.random() * 100,
-      size: Math.random() * 2.5 + 1,
-      duration: Math.random() * 10 + 8,
-      delay: Math.random() * 4
-    }));
-    setParticles(generated);
   }, []);
 
   // Fetch current user and cart
@@ -247,28 +233,6 @@ export default function App() {
 
   return (
     <div className="mohera-app">
-      {/* Background ambient gold particles */}
-      <div className="particles-canvas" aria-hidden="true">
-        {particles.map((p) => (
-          <div
-            key={p.id}
-            className="gold-particle"
-            style={{
-              left: `${p.left}%`,
-              top: `${p.top}%`,
-              width: `${p.size}px`,
-              height: `${p.size}px`,
-              animationDuration: `${p.duration}s`,
-              animationDelay: `${p.delay}s`
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Ambient background glows */}
-      <div className="ambient-orb orb-1" aria-hidden="true" />
-      <div className="ambient-orb orb-2" aria-hidden="true" />
-
       {/* Navigation */}
       <Navbar
         user={user}
