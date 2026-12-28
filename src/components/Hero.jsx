@@ -16,7 +16,7 @@ export default function Hero() {
         {/* Editorial House Eyebrow */}
         <div className="hero-status-container">
           <div className="luxury-live-badge">
-            <span className="live-badge-label">Haute Parfumerie</span>
+            <span className="live-badge-label">Eau de Parfum</span>
             <span className="live-badge-divider"></span>
             <span className="live-badge-tag">First Edition</span>
           </div>
